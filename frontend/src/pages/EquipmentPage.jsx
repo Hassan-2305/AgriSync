@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
-import { LayoutGrid, Plus, Rows3, Search, Tractor } from 'lucide-react'
+import { LayoutGrid, Plus, Rows3, Search, Tractor, Wrench } from 'lucide-react'
 import {
-  Badge, Button, ConfirmDialog, EmptyState, ErrorState, Furrow, Input, PageHeader, Panel, Select, Skeleton, Table, TBody, Td, Th, THead, Tr,
+  Badge, Button, buttonVariants, ConfirmDialog, EmptyState, ErrorState, Furrow, Input, PageHeader, Panel, Select, Skeleton, Table, TBody, Td, Th, THead, Tr,
 } from '../components/ui'
 import { CategoryStrip, StackedBar, fleetCounts } from '../components/equipment/CategoryStrip'
 import { EquipmentCard } from '../components/equipment/EquipmentCard'
@@ -25,6 +25,7 @@ import { cn } from '../utils/cn'
 const STATUS_FILTERS = [
   { value: 'available', label: 'Available' }, { value: 'in_use', label: 'In use now' },
   { value: 'maintenance', label: 'Under maintenance' }, { value: 'out_of_service', label: 'Out of service' },
+  { value: 'breakdown', label: 'Breakdown' }, { value: 'under_repair', label: 'Under repair' },
 ]
 
 const STATUS_COPY = {
@@ -124,7 +125,12 @@ export default function EquipmentPage() {
   return (
     <>
       <PageHeader eyebrow="Fleet & people" title="Equipment" description="Every machine in the fleet: where it stands today, when it needs service and what is booked on it."
-        actions={isManager && <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={() => openForm()}>Add equipment</Button>} />
+        actions={isManager && (
+          <div className="flex flex-wrap gap-2">
+            <Link to="/fleet" className={buttonVariants({ variant: 'secondary' })}><Wrench className="h-4 w-4" aria-hidden />Fleet health</Link>
+            <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={() => openForm()}>Add equipment</Button>
+          </div>
+        )} />
 
       {loading && !data ? (
         <div className="space-y-4"><Skeleton className="h-20" /><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-48" />)}</div></div>

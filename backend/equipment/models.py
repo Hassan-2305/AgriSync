@@ -21,6 +21,14 @@ class Equipment(models.Model):
         AVAILABLE = "available", "Available"
         MAINTENANCE = "maintenance", "Under maintenance"
         OUT_OF_SERVICE = "out_of_service", "Out of service"
+        BREAKDOWN = "breakdown", "Breakdown"
+        UNDER_REPAIR = "under_repair", "Under repair"
+
+    class Condition(models.TextChoices):
+        EXCELLENT = "excellent", "Excellent"
+        GOOD = "good", "Good"
+        FAIR = "fair", "Fair"
+        POOR = "poor", "Poor"
 
     code = models.CharField(max_length=20, unique=True)
     name = models.CharField(max_length=100)
@@ -30,6 +38,18 @@ class Equipment(models.Model):
     engine_hours = models.DecimalField(max_digits=8, decimal_places=1, null=True, blank=True)
     next_service_hours = models.DecimalField(max_digits=8, decimal_places=1, null=True, blank=True)
     notes = models.TextField(blank=True)
+    # Preventive maintenance (see fleet.services.maintenance_status). next_service_hours stays the single
+    # "service due at" figure: it equals last_service_hours + service_interval_hours when both are set.
+    manufacturer = models.CharField(max_length=100, blank=True)
+    model = models.CharField(max_length=100, blank=True)
+    last_service_date = models.DateField(null=True, blank=True)
+    last_service_hours = models.DecimalField(max_digits=8, decimal_places=1, null=True, blank=True)
+    service_interval_hours = models.DecimalField(max_digits=7, decimal_places=1, null=True, blank=True)
+    mandatory_service_block = models.BooleanField(
+        default=False, help_text="If set, the machine is not auto-allocated once service is overdue by more than the margin.")
+    service_block_margin_hours = models.DecimalField(
+        max_digits=6, decimal_places=1, default=25, help_text="Engine hours past the service point before the block applies.")
+    condition = models.CharField(max_length=10, choices=Condition.choices, default=Condition.GOOD)
     # Explicit compatibility: which tractors can pull this attachment. Empty = no tractor can (never assumed).
     compatible_tractors = models.ManyToManyField(
         "self", symmetrical=False, blank=True, related_name="compatible_attachments",
@@ -41,9 +61,21 @@ class Equipment(models.Model):
         ordering = ["category", "code"]
         verbose_name_plural = "equipment"
         indexes = [models.Index(fields=["category", "status"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(service_interval_hours__isnull=True) | models.Q(service_interval_hours__gt=0),
+                name="equipment_service_interval_positive"),
+            models.CheckConstraint(condition=models.Q(service_block_margin_hours__gte=0), name="equipment_block_margin_nonneg"),
+        ]
 
     def __str__(self):
         return f"{self.code} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        # Keep the legacy "service due at" figure in step when it was never set by hand.
+        if self.next_service_hours is None and self.last_service_hours is not None and self.service_interval_hours:
+            self.next_service_hours = self.last_service_hours + self.service_interval_hours
+        super().save(*args, **kwargs)
 
     @property
     def hours_to_service(self):

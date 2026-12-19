@@ -35,4 +35,4 @@ export const maintenanceActions = (e) => {
 export const HATCH = 'repeating-linear-gradient(135deg, rgba(134,129,111,0.14) 0 6px, transparent 6px 12px)'
 
 /** Compact "21 Dec, 06:00" style label for a reservation chip. */
-export const isDown = (e) => e.status === 'maintenance' || e.status === 'out_of_service'
+export const isDown = (e) => ['maintenance', 'out_of_service', 'breakdown', 'under_repair'].includes(e.status)
