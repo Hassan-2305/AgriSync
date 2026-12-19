@@ -1,5 +1,6 @@
 import threading
-from datetime import timedelta
+from datetime import datetime, timedelta
+from unittest import mock
 from decimal import Decimal as D
 
 from django.db import IntegrityError, connection, transaction
@@ -20,6 +21,19 @@ from . import recovery, services
 from .models import BreakdownIncident, MaintenanceOrder, RecoveryItem, SparePart, StockMovement
 
 
+class FrozenClock:
+    """Pin timezone.now() so no test depends on the wall clock. Subclasses may set NOW_HM = (hour, minute) in IST."""
+    NOW_DATE = (2026, 12, 18)
+    NOW_HM = (10, 0)
+
+    def _pre_setup(self):
+        frozen = timezone.make_aware(datetime(*self.NOW_DATE, *self.NOW_HM))
+        patcher = mock.patch("django.utils.timezone.now", return_value=frozen)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        super()._pre_setup()
+
+
 def machine(**kw):
     kw.setdefault("code", "TR-X")
     kw.setdefault("name", "Tractor X")
@@ -27,7 +41,7 @@ def machine(**kw):
     return Equipment.objects.create(**kw)
 
 
-class MaintenanceStatusTests(TestCase):
+class MaintenanceStatusTests(FrozenClock, TestCase):
     def test_status_follows_actual_engine_hours(self):
         e = machine(engine_hours=D("1000"), next_service_hours=D("1200"), service_interval_hours=D("250"))
         self.assertEqual(services.maintenance_status(e), "healthy")
@@ -77,7 +91,7 @@ class MaintenanceStatusTests(TestCase):
         self.assertFalse(result.scheduled)
 
 
-class StockTests(TestCase):
+class StockTests(FrozenClock, TestCase):
     def setUp(self):
         self.part = SparePart.objects.create(name="V-belt", sku="B-1", stock=3, min_stock=2, unit_cost=D("450"))
 
@@ -166,7 +180,7 @@ class StockConcurrencyTests(TransactionTestCase):
         self.assertEqual(StockMovement.objects.filter(part=part, kind="consume").count(), 5)
 
 
-class RecoveryBase(TestCase):
+class RecoveryBase(FrozenClock, TestCase):
     def setUp(self):
         self.manager, self.op_user = make_users()
         self.farmer = make_farmer()
@@ -397,3 +411,51 @@ class FleetApiPermissionTests(RecoveryBase):
         eq = self.mgr.get(f"/api/v1/equipment/{self.tractor.id}/").json()
         self.assertIn(eq["maintenance_status"], ("healthy", "service_approaching", "service_due", "service_overdue"))
         self.assertTrue(eq["allocatable"])
+
+
+class _OutOfHoursRecovery:
+    """A breakdown reported at any hour (evening, small hours) must still give a valid, approvable plan inside working hours."""
+
+    def _assert_in_window(self, start, end):
+        from scheduling import scheduler as sch
+        ws, we = sch.day_window(timezone.localtime(start).date())
+        self.assertTrue(ws <= start and end <= we, f"{start}-{end} outside {ws}-{we}")
+        self.assertGreaterEqual(start, timezone.now())
+
+    def test_in_progress_job_recovers_with_continuation_in_working_hours(self):
+        booking_services.start_booking(self.booking)
+        incident, _ = self.report()
+        proposal = recovery.build_proposal(incident, done_overrides={self.booking.id: "2.5"})
+        item = proposal.items.get()
+        self.assertEqual((item.outcome, item.strategy), ("recoverable", "continuation"))
+        self._assert_in_window(recovery._parse(item.replacement["start"]), recovery._parse(item.replacement["end"]))
+        recovery.approve_proposal(proposal, self.manager)
+        item.refresh_from_db()
+        self.assertEqual(item.apply_status, "applied", item.apply_message)
+        self.assertEqual(item.continuation_booking.quantity, D("3.5"))
+
+    def test_upcoming_job_recovers_in_working_hours(self):
+        incident, _ = self.report()
+        proposal = recovery.build_proposal(incident)
+        item = proposal.items.get()
+        self.assertEqual(item.outcome, "recoverable")
+        self._assert_in_window(recovery._parse(item.replacement["start"]), recovery._parse(item.replacement["end"]))
+        recovery.approve_proposal(proposal, self.manager)
+        item.refresh_from_db()
+        self.assertEqual(item.apply_status, "applied", item.apply_message)
+
+
+class RecoveryAt1000Tests(_OutOfHoursRecovery, RecoveryBase):
+    NOW_HM = (10, 0)
+
+
+class RecoveryAt1745Tests(_OutOfHoursRecovery, RecoveryBase):
+    NOW_HM = (17, 45)
+
+
+class RecoveryAt2207Tests(_OutOfHoursRecovery, RecoveryBase):
+    NOW_HM = (22, 7)
+
+
+class RecoveryAt0300Tests(_OutOfHoursRecovery, RecoveryBase):
+    NOW_HM = (3, 0)

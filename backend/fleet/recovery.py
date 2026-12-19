@@ -159,7 +159,10 @@ def _slots(booking, first_dt, now, duration, horizon_cap=True):
     while day <= last_day:
         ws, we = sch.day_window(day)
         earliest = max(ws, sch.round_up_to_slot(first)) if day == first_day else ws
-        if day == first_day and first_dt >= now and first_dt not in seen:
+        # The exact first_dt is only a candidate when it is a valid start: inside the working window and (for hourly
+        # work) finishing before closing. A breakdown reported at 22:07 or 03:00 therefore rolls to the next working slot.
+        if day == first_day and first_dt >= now and first_dt not in seen and ws <= first_dt < we and (
+                booking.service.billing_unit == Service.Unit.DAY or first_dt + duration <= we):
             seen.add(first_dt)
             yield first_dt
         if booking.service.billing_unit == Service.Unit.DAY:
@@ -454,7 +457,9 @@ def _apply_item(item, now, by):
         r.end = now
         r.save(update_fields=["start", "end"])
     ref = booking.reference
-    complete_booking(booking, actual_quantity=item.done_quantity, actual_end=now,
+    complete_booking(booking, actual_quantity=item.done_quantity,
+                     actual_end=max(now, (booking.started_at or now) + timedelta(minutes=1)),  # a same-minute breakdown still has end > start
+                    
                      completion_notes=f"Work stopped by machine breakdown; {item.done_quantity} done ({item.done_source}). "
                                       f"Remaining {item.remaining_quantity} continues as a linked booking.")
     duration, amount = compute_pricing(booking.service, item.remaining_quantity, booking.agreed_rate)
