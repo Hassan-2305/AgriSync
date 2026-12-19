@@ -13,12 +13,12 @@ export function Tabs({ tabs, value, onChange, className }) {
           <button
             key={t.value} role="tab" aria-selected={active} type="button" onClick={() => onChange(t.value)}
             className={cn(
-              '-mb-px flex h-10 items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors',
-              active ? 'border-harvest text-ink' : 'border-transparent text-ink-muted hover:text-ink',
+              '-mb-px flex h-11 items-center gap-2 border-b-2 px-3.5 text-sm font-semibold tracking-[-0.005em] transition-colors duration-150',
+              active ? 'border-harvest text-ink' : 'border-transparent text-ink-muted hover:border-stone-300 hover:text-ink',
             )}
           >
             {t.label}
-            {t.count !== undefined && <span className="num rounded bg-stone-200 px-1.5 text-xs text-ink-soft">{t.count}</span>}
+            {t.count !== undefined && <span className="num rounded-full bg-stone-200/80 px-1.5 text-[11px] font-bold leading-5 text-ink-soft">{t.count}</span>}
           </button>
         )
       })}

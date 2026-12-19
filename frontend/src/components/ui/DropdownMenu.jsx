@@ -11,7 +11,7 @@ export function DropdownMenuContent({ className, align = 'end', ...props }) {
     <Menu.Portal>
       <Menu.Content
         align={align} sideOffset={6}
-        className={cn('z-50 min-w-[11rem] rounded-md border border-stone-200 bg-white p-1 shadow-lg animate-fade-in', className)}
+        className={cn('z-50 min-w-[11rem] rounded-lg border border-stone-200 bg-white p-1.5 shadow-lg animate-fade-in', className)}
         {...props}
       />
     </Menu.Portal>
@@ -24,7 +24,7 @@ export function DropdownMenuItem({ className, danger, icon, children, ...props }
     <Menu.Item
       className={cn(
         'flex h-10 cursor-pointer select-none items-center gap-2.5 rounded px-2.5 text-sm outline-none sm:h-9',
-        'data-[highlighted]:bg-stone-100', danger ? 'text-danger' : 'text-ink', className,
+        'transition-colors data-[highlighted]:bg-stone-100', danger ? 'text-danger' : 'text-ink', className,
       )}
       {...props}
     >

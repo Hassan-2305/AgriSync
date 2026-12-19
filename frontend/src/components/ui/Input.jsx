@@ -3,8 +3,8 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
 const control =
-  'w-full rounded-md border bg-white px-3 text-sm text-ink placeholder:text-ink-faint transition-colors duration-150 ' +
-  'hover:border-stone-400 focus:border-forest focus:outline-none focus:ring-2 focus:ring-harvest/60 disabled:bg-stone-100 disabled:text-ink-muted'
+  'w-full rounded-md border bg-white px-3 text-sm text-ink shadow-[inset_0_1px_2px_rgba(58,45,20,0.05)] placeholder:text-ink-faint transition-[border-color,box-shadow,background-color] duration-150 ' +
+  'hover:border-stone-400 focus:border-forest focus:outline-none focus:ring-[3px] focus:ring-harvest/40 disabled:bg-stone-100 disabled:text-ink-muted'
 
 const borderFor = (error) => (error ? 'border-danger' : 'border-stone-300')
 

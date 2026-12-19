@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority'
 import { cn } from '../../utils/cn'
 import { BOOKING_STATUS, INVOICE_STATUS, EQUIPMENT_STATUS } from '../../utils/constants'
 
-const badge = cva('inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold ring-1 ring-inset', {
+const badge = cva('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold leading-5 tracking-[-0.003em] ring-1 ring-inset', {
   variants: {
     tone: {
       neutral: 'bg-stone-100 text-ink-soft ring-stone-300',
@@ -22,7 +22,7 @@ const dot = { neutral: 'bg-stone-500', brand: 'bg-forest-400', success: 'bg-succ
 export function Badge({ tone = 'neutral', dot: showDot, className, children }) {
   return (
     <span className={cn(badge({ tone }), className)}>
-      {showDot && <span className={cn('h-1.5 w-1.5 rounded-full', dot[tone])} aria-hidden />}
+      {showDot && <span className={cn('h-1.5 w-1.5 rounded-full shadow-[0_0_0_2px_rgba(255,255,255,0.7)]', dot[tone])} aria-hidden />}
       {children}
     </span>
   )

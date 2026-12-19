@@ -8,9 +8,9 @@ export function KpiStat({ label, value, hint, tone, loading, size = 'md', classN
     <div className={className}>
       <p className="micro-label">{label}</p>
       {loading ? <Skeleton className="mt-2 h-8 w-20" /> : (
-        <p className={cn('font-kpi mt-1 leading-none', size === 'lg' ? 'text-5xl' : 'text-2xl', toneClass)}>{value}</p>
+        <p className={cn('font-kpi mt-1 leading-none', size === 'lg' ? 'text-display-lg' : 'text-[1.75rem]', toneClass)}>{value}</p>
       )}
-      {hint && <p className="mt-1.5 text-xs text-ink-muted">{hint}</p>}
+      {hint && <p className="mt-2 text-xs text-ink-muted">{hint}</p>}
     </div>
   )
 }

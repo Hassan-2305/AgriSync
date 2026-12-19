@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn'
 
 export function Label({ className, required, children, ...props }) {
   return (
-    <label className={cn('mb-1.5 block text-xs font-semibold text-ink-soft', className)} {...props}>
+    <label className={cn('mb-1.5 block text-xs font-semibold tracking-[0.01em] text-ink-soft', className)} {...props}>
       {children}
       {required && <span className="ml-0.5 text-danger" aria-hidden>*</span>}
     </label>

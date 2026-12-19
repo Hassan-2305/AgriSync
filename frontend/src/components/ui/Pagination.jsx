@@ -8,7 +8,7 @@ export function Pagination({ page, count, pageSize = 20, onPageChange }) {
   const from = (page - 1) * pageSize + 1
   const to = Math.min(page * pageSize, count)
   return (
-    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t border-stone-200 px-4 py-2.5">
+    <nav aria-label="Pagination" className="flex items-center justify-between gap-3 border-t border-stone-200 bg-stone-50/60 px-4 py-2.5">
       <p className="num text-xs text-ink-muted">Showing <b className="text-ink">{from}-{to}</b> of <b className="text-ink">{count}</b></p>
       <div className="flex items-center gap-2">
         <span className="num text-xs text-ink-muted">Page {page} / {pages}</span>

@@ -13,7 +13,7 @@ export function RecentBookings({ rows }) {
           <TBody>
             {rows.map((b) => (
               <Tr key={b.id}>
-                <Td className="num whitespace-nowrap font-semibold"><Link to="/bookings" className="hover:underline">{b.reference}</Link></Td>
+                <Td className="num whitespace-nowrap font-semibold"><Link to="/bookings" className="text-forest-500 underline-offset-2 hover:underline">{b.reference}</Link></Td>
                 <Td><span className="font-medium">{b.farmer_name}</span><span className="block text-xs text-ink-muted">{b.village_name}</span></Td>
                 <Td>{b.service_name}</Td>
                 <Td className="num whitespace-nowrap">{formatDate(b.requested_date)}</Td>

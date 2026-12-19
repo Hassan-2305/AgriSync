@@ -13,6 +13,7 @@
   --danger: #b4432f;
   --success: #2f6b3f;
   --info: #1f6577;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -21,10 +22,13 @@
     @apply bg-canvas font-sans text-sm text-ink antialiased;
     font-feature-settings: 'cv11', 'ss01';
     overflow-x: hidden;
+    /* Warm paper depth: a faint sunrise wash at the top-right of the canvas */
+    background-image: radial-gradient(1200px 520px at 100% -10%, rgba(214, 163, 84, 0.10), transparent 60%);
+    background-attachment: fixed;
   }
   h1, h2, h3, h4 { @apply font-display tracking-tight text-ink; }
   :focus-visible { @apply outline-none ring-2 ring-harvest ring-offset-2 ring-offset-canvas; }
-  ::selection { background: #d6a35455; }
+  ::selection { background: #d6a35466; }
   button { @apply cursor-pointer; }
   button:disabled { @apply cursor-not-allowed; }
 }
@@ -34,12 +38,27 @@
   .micro-label { @apply text-micro font-semibold uppercase text-ink-muted; }
   /* Numbers that must line up in columns (money, quantities) */
   .num { @apply tabular-nums; font-feature-settings: 'tnum'; }
-  .font-kpi { @apply font-display font-extrabold tabular-nums tracking-tight; }
+  .font-kpi { @apply font-display font-extrabold tabular-nums; letter-spacing: -0.04em; }
   .page-enter { @apply animate-fade-in; }
+  /* Hairline with a warm centre highlight - used as an editorial divider */
+  .hairline { height: 1px; background: linear-gradient(90deg, transparent, #d2cebf 18%, #d2cebf 82%, transparent); }
+  /* Subtle pressed + lift micro-interaction (transform only) */
+  .press { transition: transform 150ms var(--ease-out), background-color 150ms, box-shadow 150ms, border-color 150ms; }
+  .press:active { transform: translateY(1px) scale(0.99); }
+  /* Staggered entrance for dashboard sections: set style="--i:n" */
+  .rise { animation: rise 480ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
 }
 
 /* Slim scrollbars inside tables / panels */
 .thin-scroll { scrollbar-width: thin; scrollbar-color: #d2cebf transparent; }
+
+/* Skeleton shimmer sweep (transform only) */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: shimmer 1.6s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -48,4 +67,5 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .skeleton::after { display: none; }
 }
