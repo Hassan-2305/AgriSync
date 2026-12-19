@@ -5,7 +5,9 @@ import { createEquipment, updateEquipment } from '../../services/equipment'
 import { EQUIPMENT_CATEGORIES } from '../../utils/constants'
 import { errorMessage, fieldErrors } from '../../utils/errors'
 import { cn } from '../../utils/cn'
-import { ATTACHMENT_CATEGORIES } from './equipmentUtils'
+import { ATTACHMENT_CATEGORIES, HATCH } from './equipmentUtils'
+import { CategoryIcon } from './CategoryIcon'
+import { ServiceGauge } from './ServiceGauge'
 
 const EMPTY = { code: '', name: '', category: 'tractor', brand_model: '', status: 'available', engine_hours: '', next_service_hours: '', notes: '', compatible_tractors: [] }
 const STATUS_OPTIONS = [{ value: 'available', label: 'Available' }, { value: 'maintenance', label: 'Under maintenance' }, { value: 'out_of_service', label: 'Out of service' }]
@@ -79,6 +81,12 @@ export function EquipmentFormDialog({ open, onOpenChange, equipment, tractors, o
     >
       <form id="equipment-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
         {errors._form && <p role="alert" className="rounded border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger sm:col-span-2">{errors._form}</p>}
+        <div className="flex items-center gap-4 rounded-md border border-stone-200 bg-stone-50 px-4 py-3 sm:col-span-2" aria-hidden
+          style={form.status !== 'available' ? { backgroundImage: HATCH } : undefined}>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-forest text-white"><CategoryIcon category={form.category} className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1"><p className="font-kpi truncate text-lg leading-none">{form.code || 'New machine'}</p><p className="mt-1 truncate text-xs text-ink-muted">{form.name || EQUIPMENT_CATEGORIES[form.category]}{form.status !== 'available' ? ` - ${STATUS_OPTIONS.find((o) => o.value === form.status)?.label}` : ''}</p></div>
+          {form.engine_hours !== '' && form.next_service_hours !== '' && <ServiceGauge size={56} equipment={{ engine_hours: Number(form.engine_hours), next_service_hours: Number(form.next_service_hours), hours_to_service: Number(form.next_service_hours) - Number(form.engine_hours) }} />}
+        </div>
         <Field label="Code" error={errors.code} required><Input value={form.code} onChange={set('code')} placeholder="TR-05" autoComplete="off" autoFocus /></Field>
         <Field label="Category" error={errors.category} required>
           <Select value={form.category} onChange={set('category')} options={Object.entries(EQUIPMENT_CATEGORIES).map(([value, label]) => ({ value, label }))} />

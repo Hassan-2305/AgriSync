@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { Monogram } from './FarmerIdentity'
 import { Button, Dialog, Field, Input, Select, Textarea } from '../ui'
 import { createFarmer, updateFarmer } from '../../services/farmers'
 import { errorMessage, fieldErrors } from '../../utils/errors'
@@ -58,6 +59,10 @@ export function FarmerFormDialog({ open, onOpenChange, farmer, villages, landUni
     >
       <form id="farmer-form" onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
         {errors._form && <p role="alert" className="rounded border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger sm:col-span-2">{errors._form}</p>}
+        <div className="flex items-center gap-3 rounded-md border border-stone-200 bg-stone-50 px-3 py-2.5 sm:col-span-2" aria-hidden>
+          <Monogram name={form.name || 'New Farmer'} village={villages.find((v) => String(v.id) === form.village)?.name} size="lg" />
+          <div className="min-w-0 text-sm"><p className="truncate font-semibold">{form.name || 'New farmer'}</p><p className="truncate text-xs text-ink-muted">{villages.find((v) => String(v.id) === form.village)?.name || 'Village not chosen'}{acres !== null ? ` - ${formatNumber(acres)} acres` : ''}</p></div>
+        </div>
         <Field label="Full name" error={errors.name} required><Input value={form.name} onChange={set('name')} autoComplete="off" autoFocus /></Field>
         <Field label="Phone" error={errors.phone} required hint="10-digit mobile number"><Input value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" /></Field>
         <Field label="Village" error={errors.village} required className="sm:col-span-2">

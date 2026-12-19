@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pencil, MapPin, Phone, Sprout } from 'lucide-react'
-import { Badge, Button, Drawer, EmptyState, ErrorState, Skeleton, StatusBadge, Tabs } from '../ui'
-import { FarmerIdentity } from './FarmerIdentity'
+import { Button, Drawer, EmptyState, ErrorState, Furrow, Skeleton, StatusBadge, Tabs } from '../ui'
+import { Monogram } from './FarmerIdentity'
 import { useAsync } from '../../hooks/useAsync'
 import { useAuth } from '../../services/auth'
 import { getFarmer } from '../../services/farmers'
@@ -19,6 +19,15 @@ function Detail({ icon: Icon, label, children }) {
   )
 }
 
+function MiniStat({ label, value, unit, tone }) {
+  return (
+    <div className="min-w-0 rounded-md border border-stone-200 bg-white px-3 py-2.5 shadow-sm">
+      <p className="micro-label">{label}</p>
+      <p className={cn('font-kpi mt-0.5 truncate text-lg leading-tight', tone === 'danger' ? 'text-danger' : 'text-ink')}>{value}{unit && <span className="ml-1 font-sans text-xs font-medium text-ink-muted">{unit}</span>}</p>
+    </div>
+  )
+}
+
 function BookingRows({ farmerId, refreshKey }) {
   const { data, loading, error, reload } = useAsync(() => listBookings({ farmer: farmerId, page_size: 100, ordering: '-created_at' }), [farmerId, refreshKey])
   if (loading) return <Skeleton className="m-4 h-24" />
@@ -27,7 +36,7 @@ function BookingRows({ farmerId, refreshKey }) {
   return (
     <ul className="divide-y divide-stone-200">
       {data.results.map((b) => (
-        <li key={b.id} className="flex items-start justify-between gap-3 px-5 py-3">
+        <li key={b.id} className="flex items-start justify-between gap-3 px-5 py-3 transition-colors hover:bg-stone-50">
           <div className="min-w-0">
             <p className="text-sm font-semibold"><span className="num">{b.reference}</span> <span className="font-normal text-ink-muted">- {b.service_name}</span></p>
             <p className="num text-xs text-ink-muted">{formatDate(b.requested_date)} - {formatNumber(b.quantity)} {b.billing_unit}</p>
@@ -50,7 +59,7 @@ function InvoiceRows({ farmerId, refreshKey }) {
   return (
     <ul className="divide-y divide-stone-200">
       {data.results.map((i) => (
-        <li key={i.id} className="flex items-start justify-between gap-3 px-5 py-3">
+        <li key={i.id} className="flex items-start justify-between gap-3 px-5 py-3 transition-colors hover:bg-stone-50">
           <div className="min-w-0">
             <p className="num text-sm font-semibold">{i.reference}</p>
             <p className="truncate text-xs text-ink-muted">{i.service_name} - {formatDate(i.created_at)}</p>
@@ -82,21 +91,33 @@ export function FarmerDrawer({ farmerId, onClose, onEdit, refreshKey = 0 }) {
         : error ? <ErrorState message={error} onRetry={reload} />
         : farmer && (
           <>
-            <div className="space-y-5 border-b border-stone-200 bg-white p-5">
-              <div className="flex items-start justify-between gap-3">
-                <FarmerIdentity farmer={farmer} size="lg" />
-                {!farmer.is_active && <Badge tone="neutral">Inactive</Badge>}
+            <div className="border-b border-stone-200 bg-white">
+              <div className="relative overflow-hidden bg-forest px-5 pb-12 pt-5 text-white">
+                <Furrow className="text-leaf/30" lines={10} />
+                <div className="relative flex items-center gap-4">
+                  <Monogram name={farmer.name} village={farmer.village_name} size="xl" className="ring-2 ring-white/30" />
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-xl font-extrabold leading-tight text-white">{farmer.name}</p>
+                    <p className="num mt-1 flex items-center gap-1.5 text-sm text-forest-100"><Phone className="h-3.5 w-3.5" aria-hidden />{farmer.phone}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white ring-1 ring-inset ring-white/25"><MapPin className="h-3 w-3" aria-hidden />{farmer.village_name}</span>
+                      {!farmer.is_active && <span className="rounded-full bg-harvest-100 px-2.5 py-0.5 text-xs font-semibold text-harvest-700">Inactive</span>}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className={cn('rounded border px-4 py-3', farmer.outstanding > 0 ? 'border-warning-border bg-warning-soft' : 'border-stone-200 bg-stone-50')}>
-                <p className="micro-label">Outstanding dues</p>
-                <p className={cn('font-kpi mt-1 text-3xl', farmer.outstanding > 0 ? 'text-danger' : 'text-ink')}>{formatINR(farmer.outstanding)}</p>
+              <div className="relative -mt-8 grid grid-cols-3 gap-2 px-4">
+                <MiniStat label="Land" value={`${formatNumber(farmer.area_acres)}`} unit="acres" />
+                <MiniStat label="Bookings" value={formatNumber(farmer.booking_count)} unit="jobs" />
+                <MiniStat label="Dues" value={formatINR(farmer.outstanding)} tone={farmer.outstanding > 0 ? 'danger' : undefined} />
               </div>
-              <dl className="grid gap-4 sm:grid-cols-2">
-                <Detail icon={MapPin} label="Village">{farmer.village_name}{farmer.address && <span className="block text-xs text-ink-muted">{farmer.address}</span>}</Detail>
-                <Detail icon={Sprout} label="Land"><span className="num">{formatNumber(farmer.land_area)} {farmer.land_unit_code}</span>{farmer.land_unit_code !== 'acre' && <span className="num block text-xs text-ink-muted">= {formatNumber(farmer.area_acres)} acres</span>}</Detail>
-                <Detail icon={Phone} label="Phone"><span className="num">{farmer.phone}</span></Detail>
-              </dl>
-              {farmer.notes && <p className="rounded bg-stone-100 px-3 py-2 text-sm text-ink-soft">{farmer.notes}</p>}
+              <div className="space-y-4 p-5">
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  <Detail icon={MapPin} label="Address">{farmer.address || <span className="text-ink-muted">Not recorded</span>}</Detail>
+                  <Detail icon={Sprout} label="Land holding"><span className="num">{formatNumber(farmer.land_area)} {farmer.land_unit_code}</span>{farmer.land_unit_code !== 'acre' && <span className="num block text-xs text-ink-muted">= {formatNumber(farmer.area_acres)} acres</span>}</Detail>
+                </dl>
+                {farmer.notes && <p className="rounded-md border-l-2 border-harvest bg-harvest-50 px-3 py-2 text-sm text-ink-soft">{farmer.notes}</p>}
+              </div>
             </div>
             <Tabs className="bg-white px-3" tabs={tabs} value={tab} onChange={setTab} />
             <div className="bg-white">

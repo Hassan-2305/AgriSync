@@ -3,21 +3,23 @@ import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { LayoutGrid, Plus, Rows3, Search, Tractor } from 'lucide-react'
 import {
-  Badge, Button, ConfirmDialog, EmptyState, ErrorState, Input, PageHeader, Panel, Select, Skeleton, Table, TBody, Td, Th, THead, Tr,
+  Badge, Button, ConfirmDialog, EmptyState, ErrorState, Furrow, Input, PageHeader, Panel, Select, Skeleton, Table, TBody, Td, Th, THead, Tr,
 } from '../components/ui'
-import { CategoryStrip } from '../components/equipment/CategoryStrip'
+import { CategoryStrip, StackedBar, fleetCounts } from '../components/equipment/CategoryStrip'
 import { EquipmentCard } from '../components/equipment/EquipmentCard'
 import { EquipmentDrawer } from '../components/equipment/EquipmentDrawer'
 import { EquipmentFormDialog } from '../components/equipment/EquipmentFormDialog'
 import { MachineMenu } from '../components/equipment/MachineMenu'
+import { CategoryIcon } from '../components/equipment/CategoryIcon'
+import { ReservationChips } from '../components/equipment/EquipmentCard'
 import { ServiceMeter } from '../components/equipment/ServiceMeter'
-import { displayStatus } from '../components/equipment/equipmentUtils'
+import { displayStatus, isDown } from '../components/equipment/equipmentUtils'
 import { useAsync } from '../hooks/useAsync'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { useAuth } from '../services/auth'
 import { listEquipment, updateEquipment } from '../services/equipment'
 import { errorMessage } from '../utils/errors'
-import { formatDateTime, pluralize } from '../utils/format'
+import { pluralize } from '../utils/format'
 import { cn } from '../utils/cn'
 
 const STATUS_FILTERS = [
@@ -33,6 +35,37 @@ const STATUS_COPY = {
 
 /** Does the machine match the status filter? "In use now" is derived, the rest use the stored status. */
 const matchesStatus = (e, filter) => !filter || (filter === 'in_use' ? e.in_use_now : e.status === filter)
+
+function FleetHero({ all }) {
+  const c = fleetCounts(all)
+  const overdue = all.filter((e) => e.engine_hours != null && e.next_service_hours != null && e.hours_to_service < 0).length
+  const items = [
+    { label: 'Ready to work', value: c.available, dot: 'bg-leaf-300' },
+    { label: 'In use now', value: c.inUse, dot: 'bg-white' },
+    { label: 'Maintenance', value: c.maintenance, dot: 'bg-harvest-400' },
+    { label: 'Out of service', value: c.out, dot: 'bg-danger' },
+  ]
+  return (
+    <section aria-label="Fleet summary" className="relative overflow-hidden rounded-md bg-forest p-5 text-white">
+      <Furrow className="text-leaf/25" lines={9} />
+      <div className="relative grid gap-5 md:grid-cols-[auto_1fr] md:items-center md:gap-10">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-forest-200">Fleet today</p>
+          <p className="font-kpi mt-1 text-5xl leading-none text-white">{c.available + c.inUse}<span className="ml-2 text-xl font-bold text-forest-200">of {c.total} working</span></p>
+          {overdue > 0 && <p className="mt-2 inline-block rounded-full bg-danger px-2.5 py-0.5 text-xs font-bold text-white">{overdue} past service hours</p>}
+        </div>
+        <div>
+          <StackedBar c={c} onDark className="h-3" />
+          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
+            {items.map((i) => (
+              <li key={i.label} className="flex items-center gap-2 text-xs text-forest-100"><span className={`h-2 w-2 rounded-full ${i.dot}`} aria-hidden /><span className="num text-base font-bold text-white">{i.value}</span>{i.label}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export default function EquipmentPage() {
   const { isManager } = useAuth()
@@ -99,6 +132,7 @@ export default function EquipmentPage() {
         <Panel><ErrorState message={error} onRetry={reload} /></Panel>
       ) : (
         <div className="space-y-4">
+          <FleetHero all={all} />
           <CategoryStrip equipment={all} selected={category} onSelect={setCategory} />
 
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -133,18 +167,18 @@ export default function EquipmentPage() {
               <div className="hidden md:block">
                 <Table>
                   <THead>
-                    <Tr><Th>Machine</Th><Th>Category</Th><Th>Status</Th><Th className="w-64">Engine hours</Th><Th>Next job</Th><Th className="w-12"><span className="sr-only">Actions</span></Th></Tr>
+                    <Tr><Th>Machine</Th><Th>Category</Th><Th>Status</Th><Th className="w-64">Engine hours</Th><Th>Next up</Th><Th className="w-12"><span className="sr-only">Actions</span></Th></Tr>
                   </THead>
                   <TBody>
                     {visible.map((e) => {
                       const s = displayStatus(e)
                       return (
-                        <Tr key={e.id} onClick={() => openMachine(e)}>
-                          <Td><p className="font-kpi text-base leading-none">{e.code}</p><p className="mt-1 max-w-[16rem] truncate text-xs text-ink-muted">{e.name}</p></Td>
+                        <Tr key={e.id} onClick={() => openMachine(e)} className={cn(isDown(e) && 'bg-stone-50 text-ink-muted')}>
+                          <Td><div className="flex items-center gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-forest-50 text-forest-500"><CategoryIcon category={e.category} /></span><div className="min-w-0"><p className="font-kpi text-base leading-none">{e.code}</p><p className="mt-1 max-w-[16rem] truncate text-xs text-ink-muted">{e.name}</p></div></div></Td>
                           <Td>{e.category_label}</Td>
                           <Td><Badge tone={s.tone} dot>{s.label}</Badge></Td>
                           <Td><ServiceMeter equipment={e} compact /></Td>
-                          <Td className="num whitespace-nowrap text-xs text-ink-soft">{e.next_reservation_start ? formatDateTime(e.next_reservation_start) : '-'}</Td>
+                          <Td><ReservationChips reservations={e.upcoming_reservations} max={2} /></Td>
                           <Td onClick={(ev) => ev.stopPropagation()}><MachineMenu equipment={e} {...menuProps} /></Td>
                         </Tr>
                       )

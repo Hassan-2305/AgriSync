@@ -5,6 +5,8 @@ import { createOperator, updateOperator } from '../../services/operators'
 import { EQUIPMENT_CATEGORIES } from '../../utils/constants'
 import { errorMessage, fieldErrors } from '../../utils/errors'
 import { formatClock } from '../../utils/format'
+import { CategoryIcon } from '../equipment/CategoryIcon'
+import { AvailabilityStrip } from './AvailabilityStrip'
 
 const EMPTY = { name: '', phone: '', skills: [], shift_start: '06:00', shift_end: '18:00', wage_rate: '', is_active: true, notes: '' }
 
@@ -77,8 +79,8 @@ export function OperatorFormDialog({ open, onOpenChange, operator, onSaved }) {
           <legend className="mb-1.5 text-xs font-semibold text-ink-soft">Skills</legend>
           <div className="flex flex-wrap gap-2">
             {Object.entries(EQUIPMENT_CATEGORIES).map(([key, label]) => (
-              <label key={key} className="flex min-h-10 cursor-pointer items-center gap-2 rounded border border-stone-300 px-3 text-sm has-[:checked]:border-forest has-[:checked]:bg-forest-50">
-                <input type="checkbox" className="h-4 w-4 accent-forest" checked={form.skills.includes(key)} onChange={() => toggleSkill(key)} />{label}
+              <label key={key} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-stone-300 px-3 text-sm transition-colors hover:border-stone-400 has-[:checked]:border-forest has-[:checked]:bg-forest-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-harvest">
+                <input type="checkbox" className="h-4 w-4 accent-forest" checked={form.skills.includes(key)} onChange={() => toggleSkill(key)} /><CategoryIcon category={key} className="h-3.5 w-3.5 text-forest-500" />{label}
               </label>
             ))}
           </div>
@@ -87,6 +89,9 @@ export function OperatorFormDialog({ open, onOpenChange, operator, onSaved }) {
 
         <Field label="Shift start" error={errors.shift_start} required><Input type="time" value={form.shift_start} onChange={set('shift_start')} /></Field>
         <Field label="Shift end" error={errors.shift_end} required><Input type="time" value={form.shift_end} onChange={set('shift_end')} /></Field>
+        {form.shift_start && form.shift_end && form.shift_end > form.shift_start && (
+          <div className="sm:col-span-2"><p className="mb-1.5 text-xs font-semibold text-ink-soft">Shift on the 06-18 day</p><AvailabilityStrip mini operator={{ shift_start: form.shift_start, shift_end: form.shift_end, upcoming_reservations: [] }} /></div>
+        )}
         <Field label="Wage rate (per hour)" error={errors.wage_rate} hint="In rupees. Optional."><Input type="number" min="0" step="1" inputMode="decimal" value={form.wage_rate} onChange={set('wage_rate')} /></Field>
         <div className="flex items-end">
           <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">

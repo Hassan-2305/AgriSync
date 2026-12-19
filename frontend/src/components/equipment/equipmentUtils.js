@@ -30,3 +30,9 @@ export const maintenanceActions = (e) => {
   if (e.status !== 'available') actions.push({ status: 'available', label: 'Back in service' })
   return actions
 }
+
+/** Diagonal hatch used on machines that cannot work (maintenance / out of service). */
+export const HATCH = 'repeating-linear-gradient(135deg, rgba(134,129,111,0.14) 0 6px, transparent 6px 12px)'
+
+/** Compact "21 Dec, 06:00" style label for a reservation chip. */
+export const isDown = (e) => e.status === 'maintenance' || e.status === 'out_of_service'

@@ -1,7 +1,9 @@
 import { Link2, Pencil } from 'lucide-react'
 import { Badge, Button, Drawer } from '../ui'
 import { ServiceMeter } from './ServiceMeter'
-import { ATTACHMENT_CATEGORIES, displayStatus, maintenanceActions } from './equipmentUtils'
+import { ServiceGauge } from './ServiceGauge'
+import { CategoryIcon } from './CategoryIcon'
+import { ATTACHMENT_CATEGORIES, HATCH, displayStatus, hasHours, isDown, maintenanceActions } from './equipmentUtils'
 import { formatDate, formatNumber, formatTime } from '../../utils/format'
 
 function Row({ label, children }) {
@@ -27,9 +29,16 @@ export function EquipmentDrawer({ equipment: e, all, isManager, onClose, onEdit,
       {e && (
         <div className="space-y-px">
           <section className="space-y-5 border-b border-stone-200 bg-white p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={status.tone} dot>{status.label}</Badge>
-              {e.in_use_now && e.status !== 'available' && <Badge tone="warning">{e.status_label}</Badge>}
+            <div className="-m-5 mb-0 flex items-center gap-4 border-b border-stone-200 p-5" style={isDown(e) ? { backgroundImage: HATCH } : undefined}>
+              {hasHours(e) ? <ServiceGauge equipment={e} size={96} dim={isDown(e)} /> : <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-forest-50 text-forest-500"><CategoryIcon category={e.category} className="h-7 w-7" /></span>}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={status.tone} dot>{status.label}</Badge>
+                  {e.in_use_now && e.status !== 'available' && <Badge tone="warning">{e.status_label}</Badge>}
+                </div>
+                <p className="font-kpi mt-2 text-2xl leading-none">{e.code}</p>
+                <p className="mt-1 truncate text-sm text-ink-muted">{e.category_label}{e.brand_model ? ` - ${e.brand_model}` : ''}</p>
+              </div>
             </div>
             <ServiceMeter equipment={e} />
             <dl className="grid grid-cols-2 gap-4">
@@ -67,7 +76,7 @@ export function EquipmentDrawer({ equipment: e, all, isManager, onClose, onEdit,
             {e.upcoming_reservations.length === 0 ? <p className="px-5 pb-5 pt-2 text-sm text-ink-muted">Nothing booked on this machine.</p> : (
               <ul className="mt-2 divide-y divide-stone-200">
                 {e.upcoming_reservations.map((r) => (
-                  <li key={r.id} className="flex items-start justify-between gap-3 px-5 py-3">
+                  <li key={r.id} className="flex items-start justify-between gap-3 border-l-2 border-harvest px-5 py-3 transition-colors hover:bg-stone-50">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold"><span className="num">{r.booking_reference}</span> <span className="font-normal text-ink-muted">- {r.service_name}</span></p>
                       <p className="truncate text-xs text-ink-muted">{r.farmer_name}</p>
