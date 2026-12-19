@@ -169,7 +169,8 @@ def queue_order(bookings, cfg=None, now=None):
     fair_pos = {b.id: i + 1 for i, b in enumerate(fair)}
 
     def effective(b):
-        level, aged = b.urgency, False
+        # FAIRNESS: a claimed urgency counts only when a reason is on record (so nobody can jump the queue by just asking).
+        level, aged = (b.urgency if (b.urgency_reason or '').strip() else 0), False
         if cfg.urgency_enabled and cfg.aging_hours and level < 2 and now - b.created_at >= timedelta(hours=cfg.aging_hours):
             level, aged = level + 1, True
         return (level if cfg.urgency_enabled else 0), aged
@@ -192,6 +193,8 @@ def queue_order(bookings, cfg=None, now=None):
             reason = f"First come, first served; {-jumped} higher-urgency request{'s' if -jumped != 1 else ''} go first."
         else:
             reason = f"First come, first served: arrived number {fair_pos[b.id]} of {len(bookings)}."
+        if b.urgency and not (b.urgency_reason or '').strip():
+            reason += f" {URGENCY_LABELS[b.urgency].capitalize()} urgency was requested without a recorded reason, so it was treated as normal priority."
         out.append((b, dict(position=i + 1, fair_position=fair_pos[b.id], total=len(bookings), urgency=b.urgency,
                             effective_urgency=level, urgency_label=URGENCY_LABELS[level], aged=aged, reason=reason)))
     return out

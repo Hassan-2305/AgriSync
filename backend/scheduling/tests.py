@@ -307,6 +307,15 @@ class QueueOrderTests(EngineV2Base):
         self.assertIn("Critical", q["reason"])
         self.assertIn("Sowing window closing", q["reason"])
 
+    def test_urgency_without_a_recorded_reason_cannot_jump_the_queue(self):
+        old = book(self.farmer, self.svc["seed"], 6)
+        cousin = book(self.farmer, self.svc["seed"], 6, urgency=2)  # asks for critical, gives no reason
+        results = scheduler.allocate_pending_bookings()
+        self.assertEqual([r.booking.id for r in results], [old.id, cousin.id])
+        q = results[1].explanation["queue"]
+        self.assertEqual(q["effective_urgency"], 0)
+        self.assertIn("without a recorded reason", q["reason"])
+
     def test_urgency_can_be_disabled_to_restore_pure_fcfs(self):
         cfg = SchedulingConfig.load()
         cfg.urgency_enabled = False
