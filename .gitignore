@@ -1,0 +1,10 @@
+.env
+*.pyc
+__pycache__/
+node_modules/
+dist/
+.venv/
+*.sqlite3
+*.dump
+*.sql.gz
+.DS_Store
