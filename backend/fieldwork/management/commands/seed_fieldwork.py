@@ -188,18 +188,18 @@ class Command(BaseCommand):
         op = done[0][1]
         readings = []
         r = first.meter_start
-        gaps = [D(str(rng.choice([9, 11, 12, 10, 13]))) for _ in range(5)]
+        gaps = [D(str(rng.choice([3, 4, 5]))) for _ in range(2)]  # two short earlier fills: enough to measure consumption, small next to real revenue
         for g in gaps:  # walk backwards from the first job's start reading
             readings.append(r)
             r -= g
         readings.append(r)
-        readings.reverse()  # ascending: 5 gaps -> 6 readings, last one == first job's meter_start
-        spike_k = 3 if main.code == "TR-02" else None  # one deliberately high fill (flagged by the consumption rule)
+        readings.reverse()  # ascending: 2 gaps -> 3 readings, last one == first job's meter_start
+        spike_k = 1 if main.code == "TR-02" else None  # one deliberately high fill (flagged by the consumption rule)
         when = first.actual_start - timedelta(days=2)
         for k in range(len(readings) - 1, -1, -1):
             ref = f"{MARK}-HIST-{main.code}-{k}"
             if not FuelLog.objects.filter(receipt_reference=ref).exists() and readings[k] > 0:
-                hours = readings[k] - readings[k - 1] if k > 0 else D("10")
+                hours = readings[k] - readings[k - 1] if k > 0 else D("4")
                 factor = D(str(round(rng.uniform(0.95, 1.07), 3)))
                 if k == spike_k:
                     factor = D("2.4")
