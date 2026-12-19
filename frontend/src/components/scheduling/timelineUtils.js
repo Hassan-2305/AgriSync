@@ -54,7 +54,7 @@ export function nowPosition(days) {
 export const nowLabel = () => formatTime(new Date().toISOString())
 
 /** Approximate pixel width of one hour on the track (matches Timeline's min track width). */
-export const hourPx = (dayCount) => (dayCount === 1 ? 44 : 34)
+export const hourPx = (dayCount) => (dayCount === 1 ? 44 : dayCount <= 3 ? 34 : 22)
 
 /** Booked hours of one resource inside the visible window. */
 export const bookedHours = (reservations, days) => reservations.reduce((sum, r) => sum + segmentsFor(r, days).reduce((a, s) => a + s.hours, 0), 0)
@@ -82,4 +82,24 @@ export function summarise(reservations, days, equipment) {
   const usable = equipment.filter((e) => !isUnavailable(e.status)).length
   const capacity = usable * DAY_HOURS * days.length
   return { jobs: jobs.size, machineHours, conflicts, utilisation: capacity ? Math.round((machineHours / capacity) * 100) : 0, usable }
+}
+
+
+/** Shared drag state (HTML5 dataTransfer is not readable during dragover, so the dragged block is kept here). */
+export const drag = { current: null }
+
+/** Decimal hour (6.5 = 06:30) on a YYYY-MM-DD day -> ISO string in IST. */
+export function istIso(day, hour) {
+  const h = Math.floor(hour)
+  const m = Math.round((hour - h) * 60)
+  return `${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+05:30`
+}
+
+/** A leave (start_date..end_date, inclusive) as a pseudo reservation so segmentsFor can slice it per day. */
+export const leaveSpan = (lv) => ({ start: istIso(lv.start_date, DAY_START), end: istIso(lv.end_date, DAY_END) })
+
+export const URGENCY = {
+  0: { label: 'Normal', tone: 'neutral' },
+  1: { label: 'High', tone: 'warning' },
+  2: { label: 'Critical', tone: 'danger' },
 }

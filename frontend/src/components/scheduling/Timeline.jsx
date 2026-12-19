@@ -28,7 +28,7 @@ function Header({ days }) {
               <div className="flex">
                 {hourLabels.map((h) => (
                   <span key={h} className="num min-w-0 flex-1 overflow-hidden pb-[22px] pl-1 pt-1.5 text-[11px] font-medium text-ink-muted">
-                    {String(h).padStart(2, '0')}{days.length === 1 && <span className="text-ink-faint">:00</span>}
+                    {(days.length <= 3 || h % 2 === 0) && String(h).padStart(2, '0')}{days.length === 1 && <span className="text-ink-faint">:00</span>}
                   </span>
                 ))}
               </div>
@@ -44,7 +44,7 @@ function Header({ days }) {
  * The Gantt board. Rows are machines grouped by category, then operators.
  * `days` is a list of YYYY-MM-DD (1 or 3). Reservations are positioned in TimelineRow / ReservationBlock.
  */
-export function Timeline({ days, equipment, operators, reservations, onSelect }) {
+export function Timeline({ days, equipment, operators, reservations, travel = [], leaves = [], onSelect, canMove, onDropMove, conflictFor, isDim, groupFilter = '', operatorFilter = '' }) {
   const [collapsed, setCollapsed] = useState({})
 
   const byResource = useMemo(() => {
@@ -55,17 +55,27 @@ export function Timeline({ days, equipment, operators, reservations, onSelect })
     })
     return map
   }, [reservations])
+  const travelBy = useMemo(() => {
+    const map = new Map()
+    travel.forEach((t) => map.set(`${t.resource_type === 'equipment' ? 'e' : 'o'}${t.resource_id}`, [...(map.get(`${t.resource_type === 'equipment' ? 'e' : 'o'}${t.resource_id}`) ?? []), t]))
+    return map
+  }, [travel])
+  const leaveBy = useMemo(() => {
+    const map = new Map()
+    leaves.forEach((l) => map.set(`o${l.operator}`, [...(map.get(`o${l.operator}`) ?? []), l]))
+    return map
+  }, [leaves])
 
   const groups = useMemo(() => {
     const out = Object.entries(EQUIPMENT_CATEGORIES)
-      .map(([category, label]) => ({ key: category, label, rows: equipment.filter((e) => e.category === category).map((e) => ({ id: `e${e.id}`, title: e.code, subtitle: e.name, status: e.status })) }))
+      .map(([category, label]) => ({ key: category, label, rows: equipment.filter((e) => e.category === category).map((e) => ({ id: `e${e.id}`, resourceId: e.id, title: e.code, subtitle: e.name, status: e.status })) }))
       .filter((g) => g.rows.length)
-    out.push({ key: 'operators', label: 'Operators', rows: operators.filter((o) => o.is_active).map((o) => ({ id: `o${o.id}`, kind: 'operator', title: o.name, subtitle: `Shift ${o.shift_start?.slice(0, 5)}-${o.shift_end?.slice(0, 5)}` })) })
-    return out.filter((g) => g.rows.length)
-  }, [equipment, operators])
+    out.push({ key: 'operators', label: 'Operators', rows: operators.filter((o) => o.is_active && (!operatorFilter || String(o.id) === String(operatorFilter))).map((o) => ({ id: `o${o.id}`, resourceId: o.id, kind: 'operator', title: o.name, subtitle: `Shift ${o.shift_start?.slice(0, 5)}-${o.shift_end?.slice(0, 5)}` })) })
+    return out.filter((g) => g.rows.length && (!groupFilter || g.key === groupFilter))
+  }, [equipment, operators, groupFilter, operatorFilter])
 
   const now = nowPosition(days)
-  const trackMin = days.length === 1 ? DAY_HOURS * 44 : days.length * DAY_HOURS * 36
+  const trackMin = days.length === 1 ? DAY_HOURS * 44 : days.length <= 3 ? days.length * DAY_HOURS * 36 : days.length * DAY_HOURS * 24
 
   return (
     <div className="thin-scroll overflow-x-auto rounded-lg border border-stone-200 bg-white shadow-[0_1px_2px_rgba(32,41,35,0.04),0_8px_24px_-12px_rgba(23,61,45,0.18)]" tabIndex={0} aria-label="Scheduling timeline, scrolls sideways">
@@ -91,7 +101,8 @@ export function Timeline({ days, equipment, operators, reservations, onSelect })
                 </span>
               </button>
               {isOpen && g.rows.map((row) => (
-                <TimelineRow key={row.id} {...row} reservations={byResource.get(row.id) ?? []} days={days} onSelect={onSelect} />
+                <TimelineRow key={row.id} {...row} reservations={byResource.get(row.id) ?? []} travel={travelBy.get(row.id) ?? []} leaves={leaveBy.get(row.id) ?? []}
+                  days={days} onSelect={onSelect} canMove={canMove} onDropMove={onDropMove} conflictFor={conflictFor} isDim={isDim} />
               ))}
             </section>
           )

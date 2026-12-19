@@ -25,6 +25,14 @@ export function TimelineLegend({ services }) {
           <span className="h-4 w-7 rounded-[3px] ring-1 ring-inset ring-stone-300" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(171,166,149,0.45) 0 3px, #F6F5EF 3px 6px)' }} aria-hidden />
           Maintenance / out of service
         </span>
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span className="h-2.5 w-7 rounded-sm ring-1 ring-inset ring-harvest-300" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(214,163,84,0.55) 0 3px, rgba(251,245,234,0.95) 3px 6px)' }} aria-hidden />
+          Est. travel
+        </span>
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span className="h-4 w-7 rounded-[3px] ring-1 ring-inset ring-[#C9BBDD]" style={{ backgroundImage: 'repeating-linear-gradient(135deg, rgba(123,94,167,0.3) 0 3px, rgba(240,235,247,0.95) 3px 6px)' }} aria-hidden />
+          Operator leave
+        </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap"><span className="h-3.5 w-0.5 bg-danger" aria-hidden />Now</span>
       </div>
       {services.length > 0 && (
