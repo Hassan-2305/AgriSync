@@ -3,6 +3,7 @@ import { ArrowUpFromLine } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, ErrorState, KpiStat, PageHeader, Panel, Skeleton, Tabs } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
+import { useQuickAction } from '../hooks/useQuickAction'
 import { useAuth } from '../services/auth'
 import { getToolRental, listToolRentals, listToolUnits, toolPolicy, setToolStatus, toolSummary, whoHasWhat } from '../services/tools'
 import { errorMessage } from '../utils/errors'
@@ -30,6 +31,7 @@ export default function ToolRentalsPage() {
   const units = useAsync(listToolUnits, [])
   const out = useAsync(whoHasWhat, [])
   const policy = useAsync(toolPolicy, [])
+  useQuickAction('checkout', () => setCheckout({ open: true, tool: null }), { when: isManager && !!units.data && !!policy.data }) // palette: Check out a tool
   const summary = useAsync(toolSummary, [], { enabled: isManager })
   const queue = useAsync(async () => {
     const [returned, settled] = await Promise.all([listToolRentals({ status: 'returned', page_size: 100 }), listToolRentals({ owing: 1, page_size: 100 })])

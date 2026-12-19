@@ -19,6 +19,7 @@ from toolrental import urls as toolrental_urls
 from analytics import urls as analytics_urls
 from simulator import urls as simulator_urls
 from geo import urls as geo_urls
+from search import urls as search_urls
 
 router = DefaultRouter()
 router.register("villages", VillageViewSet)
@@ -43,6 +44,7 @@ urlpatterns = [
     path("", include(analytics_urls.router.urls)), *analytics_urls.extra,
     path("", include(simulator_urls.router.urls)), *simulator_urls.extra,
     path("", include(geo_urls.router.urls)), *geo_urls.extra,
+    path("", include(search_urls.router.urls)), *search_urls.extra,
     path("auth/login/", LoginView.as_view(), name="auth-login"),
     path("auth/refresh/", RefreshView.as_view(), name="auth-refresh"),
     path("auth/me/", MeView.as_view(), name="auth-me"),

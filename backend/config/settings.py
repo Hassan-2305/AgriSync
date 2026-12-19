@@ -36,6 +36,8 @@ INSTALLED_APPS = [
     "analytics",
     "simulator",
     "geo",
+    "search",
+    "config",  # hosts the platform management commands (seed_all, seed_scale, check_demo_consistency)
 ]
 
 MIDDLEWARE = [

@@ -30,6 +30,7 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'))
 const SimulatorPage = lazy(() => import('./pages/SimulatorPage'))
 const FarmerDetailPage = lazy(() => import('./pages/FarmerDetailPage'))
 const OperatorWorkspacePage = lazy(() => import('./pages/OperatorWorkspacePage'))
+const ReviewQueuePage = lazy(() => import('./pages/ReviewQueuePage'))
 
 // To add a page: create it in src/pages, import it here, add a <Route>, and add a nav entry in utils/constants.js.
 export default function App() {
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="tools" element={<ToolRentalsPage />} />
               <Route path="farmers/:id" element={<FarmerDetailPage />} />
               <Route element={<ProtectedRoute managerOnly />}>
+                <Route path="review" element={<ReviewQueuePage />} />
                 <Route path="fuel" element={<FuelPage />} />
                 <Route path="khata" element={<KhataPage />} />
                 <Route path="payroll" element={<PayrollPage />} />

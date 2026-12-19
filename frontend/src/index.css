@@ -69,3 +69,14 @@
   }
   .skeleton::after { display: none; }
 }
+
+/* ---- User preferences (see hooks/usePreferences.js) ---- */
+body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+}
+body.reduce-motion .skeleton::after { display: none; }
+/* Compact density: tighter table rows, panel padding and vertical rhythm. Same information, ~20% more rows per screen. */
+body.density-compact td, body.density-compact th { padding-top: 0.4375rem; padding-bottom: 0.4375rem; }
+body.density-compact main { padding-top: 1rem; }
+body.density-compact main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+body.density-compact main .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }

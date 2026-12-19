@@ -9,6 +9,7 @@ import { RepairDelayedBanner } from '../components/fleet/RepairDelayedBanner'
 import { WorkOrderDialog, WorkOrdersBoard } from '../components/fleet/WorkOrdersBoard'
 import { MAINT } from '../components/fleet/fleetMeta'
 import { useAsync } from '../hooks/useAsync'
+import { useQuickAction } from '../hooks/useQuickAction'
 import { useAuth } from '../services/auth'
 import { getFleetHealth } from '../services/fleet'
 import { cn } from '../utils/cn'
@@ -27,6 +28,7 @@ export default function FleetHealthPage() {
   const [report, setReport] = useState({ open: false, preset: null })
   const [orderDlg, setOrderDlg] = useState({ open: false, preset: null })
   const [history, setHistory] = useState(null)
+  useQuickAction('breakdown', () => setReport({ open: true, preset: null }), { when: isManager }) // palette: Report breakdown
 
   const { data, loading, error, reload } = useAsync(getFleetHealth, [refreshKey], { enabled: isManager })
   const machines = useMemo(() => data?.machines ?? [], [data])

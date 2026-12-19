@@ -1,6 +1,6 @@
 import { useEffect, useId } from 'react'
-import { NavLink } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { NavLink, useLocation } from 'react-router-dom'
+import { ChevronDown, LogOut, Search } from 'lucide-react'
 import { Logo } from '../components/Logo'
 import { useAuth } from '../services/auth'
 import { useAsync } from '../hooks/useAsync'
@@ -8,6 +8,7 @@ import { getDashboard } from '../services/dashboard'
 import { NAV_GROUPS } from '../utils/constants'
 import { initials } from '../utils/format'
 import { cn } from '../utils/cn'
+import { useLocalStorage } from '../hooks/useLocalStorage'
 
 /** Topographic furrow texture for the sidebar: tilted rolling contour lines, very low contrast. */
 function SidebarTexture() {
@@ -61,8 +62,13 @@ function LiveStatus({ collapsed }) {
 }
 
 /** Sidebar body, shared by the desktop rail and the mobile drawer. */
-export function SidebarContent({ collapsed = false, onNavigate }) {
+export function SidebarContent({ collapsed = false, onNavigate, onSearch }) {
   const { user, isManager, logout } = useAuth()
+  const { pathname } = useLocation()
+  // Sections can be folded (remembered per browser); the section holding the open page is never hidden.
+  const [folded, setFolded] = useLocalStorage('kf_nav_folded', {})
+  const toggle = (label) => setFolded((f) => ({ ...f, [label]: !f[label] }))
+  const root = '/' + (pathname.split('/')[1] || '')
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-gradient-to-b from-forest-800 via-forest to-forest-700 text-white">
       <SidebarTexture />
@@ -74,17 +80,29 @@ export function SidebarContent({ collapsed = false, onNavigate }) {
       </div>
 
       <nav aria-label="Main" className="thin-scroll relative flex-1 overflow-y-auto px-3 py-5">
+        {onSearch && !collapsed && (
+          <button type="button" onClick={onSearch} className="mb-5 flex h-10 w-full items-center gap-3 rounded-md border border-white/15 bg-white/[0.07] px-3 text-sm text-white/75 outline-none transition-colors hover:bg-white/[0.12] hover:text-white focus-visible:ring-2 focus-visible:ring-harvest lg:hidden">
+            <Search className="h-4 w-4" aria-hidden /> Search and commands
+          </button>
+        )}
         {NAV_GROUPS.map((group) => {
           const items = group.items.filter((i) => isManager || !i.managerOnly)
           if (!items.length) return null
+          const holdsActive = items.some((i) => (i.end ? pathname === i.to : root === i.to))
+          const isFolded = !collapsed && folded[group.label] && !holdsActive
+          const listId = `nav-${group.label.replace(/\W+/g, '-')}`
           return (
-            <div key={group.label} className="mb-6">
+            <div key={group.label} className="mb-5">
               {!collapsed ? (
-                <p className="mb-2 flex items-center gap-2 px-3 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/55">
+                <button
+                  type="button" onClick={() => toggle(group.label)} aria-expanded={!isFolded} aria-controls={listId}
+                  className="mb-1.5 flex h-8 w-full items-center gap-2 rounded px-3 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/60 outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-harvest"
+                >
                   {group.label}<span className="h-px flex-1 bg-white/10" aria-hidden />
-                </p>
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-150', isFolded && '-rotate-90')} aria-hidden />
+                </button>
               ) : <span className="mx-auto mb-2 block h-px w-6 bg-white/10" aria-hidden />}
-              <ul className="space-y-0.5">
+              <ul id={listId} hidden={isFolded} className="space-y-0.5">
                 {items.map(({ to, label, icon: Icon, end }) => (
                   <li key={to}>
                     <NavLink
@@ -93,7 +111,7 @@ export function SidebarContent({ collapsed = false, onNavigate }) {
                         'group relative flex h-10 items-center gap-3 rounded-md text-sm font-medium outline-none transition-[background-color,color] duration-150',
                         'focus-visible:ring-2 focus-visible:ring-harvest focus-visible:ring-offset-0',
                         collapsed ? 'justify-center' : 'px-3',
-                        isActive ? 'bg-gradient-to-r from-white/[0.17] to-white/[0.06] text-white shadow-inset' : 'text-white/72 hover:bg-white/[0.08] hover:text-white',
+                        isActive ? 'bg-gradient-to-r from-white/[0.17] to-white/[0.06] text-white shadow-inset' : 'text-white/75 hover:bg-white/[0.08] hover:text-white',
                       )}
                     >
                       {({ isActive }) => (<>

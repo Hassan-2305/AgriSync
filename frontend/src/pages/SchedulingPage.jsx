@@ -16,6 +16,7 @@ import { Timeline } from '../components/scheduling/Timeline'
 import { TimelineLegend } from '../components/scheduling/TimelineLegend'
 import { addDays, dayLabel, daysBetween, istDateKey, summarise } from '../components/scheduling/timelineUtils'
 import { useAsync } from '../hooks/useAsync'
+import { useQuickAction } from '../hooks/useQuickAction'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useAuth } from '../services/auth'
 import { listEquipment } from '../services/equipment'
@@ -76,6 +77,8 @@ export default function SchedulingPage() {
 
   const loadError = board.error || equipment.error || operators.error
   const pendingCount = queueAll?.length ?? 0
+  // palette: Run auto-allocate (opens the usual confirmation; says so if nothing is waiting)
+  useQuickAction('allocate', () => (pendingCount > 0 ? setConfirmAuto(true) : toast.info('No pending requests to allocate right now.')), { when: isManager && !!queueAll })
   const loading = !board.data || !equipment.data || !operators.data
 
   const showDate = (iso) => {

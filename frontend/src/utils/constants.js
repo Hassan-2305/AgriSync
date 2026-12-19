@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, CalendarCheck, CalendarRange, Tractor, UserCog, Users, ReceiptText, Settings,
-  Inbox, Bell, Map, CloudRain, Wrench, Hammer, Fuel, BookOpen, Wallet, Landmark, BarChart3, FlaskConical,
+  Inbox, Bell, ClipboardCheck, Map, CloudRain, Wrench, Hammer, Fuel, BookOpen, Wallet, Landmark, BarChart3, FlaskConical,
 } from 'lucide-react'
 
 /** Tones map to Badge / StatusBadge colours: success | warning | danger | info | neutral | brand */
@@ -63,6 +63,7 @@ export const NAV_GROUPS = [
     { to: '/inbox', label: 'Request inbox', icon: Inbox },
     { to: '/bookings', label: 'Bookings', icon: CalendarCheck },
     { to: '/scheduling', label: 'Dispatch', icon: CalendarRange },
+    { to: '/review', label: 'Review queue', icon: ClipboardCheck, managerOnly: true },
   ] },
   { label: 'Field intelligence', items: [
     { to: '/map', label: 'Field map', icon: Map },
@@ -92,7 +93,7 @@ export const NAV_GROUPS = [
 ]
 
 export const PAGE_TITLES = {
-  '/': 'Dashboard', '/actions': 'Action centre', '/inbox': 'Request inbox', '/bookings': 'Bookings', '/scheduling': 'Dispatch',
+  '/': 'Dashboard', '/actions': 'Action centre', '/inbox': 'Request inbox', '/bookings': 'Bookings', '/scheduling': 'Dispatch', '/review': 'Review queue',
   '/map': 'Field map', '/weather': 'Weather', '/equipment': 'Equipment', '/fleet': 'Fleet health', '/tools': 'Tool rentals',
   '/fuel': 'Fuel log', '/operators': 'Operators', '/farmers': 'Farmers', '/billing': 'Billing', '/khata': 'Digital Khata',
   '/payroll': 'Wages', '/equipment-finance': 'Equipment finance', '/analytics': 'Analytics', '/simulator': 'Simulator', '/settings': 'Settings',

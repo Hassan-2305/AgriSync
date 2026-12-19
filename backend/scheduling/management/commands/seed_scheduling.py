@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from equipment.models import Operator
+from scheduling.models import Reservation
 from scheduling.models import OperatorLeave, SchedulingConfig
 
 # (operator index in name order, start offset days, length days, reason) - all SYNTHETIC
@@ -26,8 +27,16 @@ class Command(BaseCommand):
         for idx, start, length, reason in LEAVES:
             if idx >= len(operators):
                 continue
+            first, last = today + timedelta(days=start), today + timedelta(days=start + length - 1)
+            # Never put someone on leave on a day they already hold a job (that would make the demo contradict itself):
+            # take the first operator, from idx on, with no reservation in the window.
+            chosen = operators[idx]
+            for step in range(len(operators)):
+                cand = operators[(idx + step) % len(operators)]
+                if not Reservation.objects.filter(operator=cand, start__date__lte=last, end__date__gte=first).exists():
+                    chosen = cand
+                    break
             _, created = OperatorLeave.objects.get_or_create(
-                operator=operators[idx], start_date=today + timedelta(days=start),
-                defaults=dict(end_date=today + timedelta(days=start + length - 1), reason=reason))
+                operator=chosen, start_date=first, defaults=dict(end_date=last, reason=reason))
             made += created
         self.stdout.write(self.style.SUCCESS(f"Scheduling demo data ready ({made} new leaves). Data is synthetic."))

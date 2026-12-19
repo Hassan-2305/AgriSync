@@ -12,6 +12,7 @@ import { SyncPanel } from '../components/operator/SyncPanel'
 import { BigButton } from '../components/operator/common'
 import { jobStage } from '../components/operator/jobState'
 import { formatDate, todayISO } from '../utils/format'
+import { setPreferences, usePreferences } from '../hooks/usePreferences'
 
 export default function OperatorWorkspacePage() {
   const { user, logout } = useAuth()
@@ -144,6 +145,21 @@ function JobGroup({ icon: Icon, title, jobs, empty, pendingByJob, onOpen, compac
   )
 }
 
+function LanguageChoice() {
+  const { language } = usePreferences()
+  return (
+    <section className="rounded-2xl border-2 border-stone-200 bg-white p-4">
+      <p className="micro-label text-ink-muted">Button language / भाषा</p>
+      <div role="radiogroup" aria-label="Which language leads on buttons" className="mt-2 grid grid-cols-2 gap-2">
+        {[['en', 'English first'], ['hi', 'हिन्दी पहले']].map(([v, label]) => (
+          <button key={v} type="button" role="radio" aria-checked={language === v} onClick={() => setPreferences({ language: v })}
+            className={`min-h-[3rem] rounded-xl border-2 text-base font-bold ${language === v ? 'border-forest bg-forest text-white' : 'border-stone-300 bg-white text-ink'}`}>{label}</button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Profile({ user, name, queue, pendingCount, online, logout }) {
   const unsent = queue.filter((o) => o.status !== 'synced').length
   const signOut = async () => {
@@ -160,6 +176,7 @@ function Profile({ user, name, queue, pendingCount, online, logout }) {
         <p className="text-base text-ink-soft">@{user.username} · Operator</p>
       </section>
       {unsent > 0 && <p role="alert" className="rounded-xl bg-warning-soft p-3 text-base font-semibold text-warning">{unsent} entr{unsent > 1 ? 'ies' : 'y'} not sent yet{online ? '. Open Sync and press Sync now before signing out.' : '. Connect to the internet and sync before signing out.'}</p>}
+      <LanguageChoice />
       <BigButton tone="light" onClick={signOut} icon={LogOut}>Sign out / साइन आउट</BigButton>
       <p className="text-center text-sm text-ink-muted">Your jobs are stored privately on this phone for offline use and removed when you sign out. Pending: {pendingCount}.</p>
     </div>

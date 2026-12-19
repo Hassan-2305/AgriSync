@@ -14,6 +14,7 @@ import { GroupsPanel } from '../components/crm/GroupsPanel'
 import { REQUEST_STATUS, REQUEST_STATUS_ORDER, RequestStatusBadge, SOURCES, SourceIcon } from '../components/crm/meta'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounce } from '../hooks/useDebounce'
+import { useQuickAction } from '../hooks/useQuickAction'
 import { listRequests, requestCounts, setRequestStatus } from '../services/crm'
 import { listServices } from '../services/serviceCatalog'
 import { listVillages } from '../services/villages'
@@ -72,6 +73,7 @@ export default function InboxPage() {
   const [convertReq, setConvertReq] = useState(null)
   const [messageFor, setMessageFor] = useState(null)
   const dsearch = useDebounce(search)
+  useQuickAction('new', () => setFormOpen(true)) // palette: Log a request
 
   useEffect(() => { setPage(1) }, [status, source, dsearch])
   // "n" opens the capture form from anywhere on the page (when not typing).

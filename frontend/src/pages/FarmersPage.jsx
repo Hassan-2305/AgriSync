@@ -55,7 +55,7 @@ export default function FarmersPage() {
   const openId = searchParams.get('farmer')
 
   const [search, setSearch] = useState('')
-  const [village, setVillage] = useState('')
+  const [village, setVillage] = useState(searchParams.get('village') ?? '')
   const [active, setActive] = useState('true')
   const [sort, setSort] = useState({ key: 'name', dir: 'asc' })
   const [page, setPage] = useState(1)

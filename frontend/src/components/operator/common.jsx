@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, X } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import { usePreferences } from '../../hooks/usePreferences'
 
 /** Bilingual label: English first (bold), Hindi underneath. Only used on the essential field actions. */
 export function Bi({ en, hi, className, center = true }) {
+  const { language } = usePreferences() // 'hi' puts Hindi first (Preferences > Operator labels)
+  const first = language === 'hi' && hi ? hi : en
+  const second = language === 'hi' && hi ? en : hi
   return (
     <span className={cn('flex flex-col leading-tight', center && 'items-center text-center', className)}>
-      <span>{en}</span>
-      {hi && <span className="text-[0.8em] font-medium opacity-85">{hi}</span>}
+      <span>{first}</span>
+      {second && <span className="text-[0.8em] font-medium opacity-85">{second}</span>}
     </span>
   )
 }

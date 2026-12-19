@@ -11,6 +11,7 @@ import { useBookingActions } from '../components/bookings/useBookingActions'
 import { formatQuantity } from '../components/bookings/bookingUtils'
 import { useAsync } from '../hooks/useAsync'
 import { useDebounce } from '../hooks/useDebounce'
+import { useQuickAction } from '../hooks/useQuickAction'
 import { useAuth } from '../services/auth'
 import { getFarmer } from '../services/farmers'
 import { listBookings } from '../services/bookings'
@@ -77,6 +78,7 @@ export default function BookingsPage() {
   const setParam = (key, value) => setSearchParams((p) => { const n = new URLSearchParams(p); value ? n.set(key, value) : n.delete(key); return n }, { replace: false })
   const refreshAll = () => setRefreshKey((k) => k + 1)
   const openForm = (booking = null) => setFormState({ open: true, booking })
+  useQuickAction('new', () => openForm(), { when: isManager }) // palette: New booking
   const actions = useBookingActions({ onChanged: refreshAll, onEdit: openForm })
 
   const onSort = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' }))
