@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 
 from accounts.views import LoginView, MeView, RefreshView
 from bookings.views import BookingViewSet, ServiceViewSet
+from bookings.views_followups import FollowUpViewSet
 from dashboard.views import DashboardView
 from equipment.views import EquipmentViewSet, OperatorViewSet
 from farmers.views import FarmerViewSet, LandUnitViewSet, VillageViewSet
@@ -29,6 +30,7 @@ router.register("equipment", EquipmentViewSet)
 router.register("operators", OperatorViewSet)
 router.register("services", ServiceViewSet)
 router.register("bookings", BookingViewSet)
+router.register("followups", FollowUpViewSet)
 router.register("invoices", InvoiceViewSet)
 router.register("scheduling/reservations", ReservationViewSet, basename="reservation")
 

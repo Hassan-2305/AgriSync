@@ -7,6 +7,7 @@ import {
 import { BookingActionMenu } from '../components/bookings/BookingActionMenu'
 import { BookingDrawer } from '../components/bookings/BookingDrawer'
 import { BookingFormDialog } from '../components/bookings/BookingFormDialog'
+import { FollowUpsPanel } from '../components/followups/FollowUpsPanel'
 import { useBookingActions } from '../components/bookings/useBookingActions'
 import { formatQuantity } from '../components/bookings/bookingUtils'
 import { useAsync } from '../hooks/useAsync'
@@ -15,6 +16,7 @@ import { useQuickAction } from '../hooks/useQuickAction'
 import { useAuth } from '../services/auth'
 import { getFarmer } from '../services/farmers'
 import { listBookings } from '../services/bookings'
+import { followUpSummary } from '../services/followups'
 import { listServices } from '../services/serviceCatalog'
 import { formatDate, formatDateTime, formatINR } from '../utils/format'
 import { cn } from '../utils/cn'
@@ -41,6 +43,7 @@ export default function BookingsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const openId = searchParams.get('booking')
   const farmerId = searchParams.get('farmer')
+  const showFollowups = isManager && searchParams.get('tab') === 'followups'
 
   const [search, setSearch] = useState(searchParams.get('search') ?? '')
   const [status, setStatus] = useState('')
@@ -63,6 +66,7 @@ export default function BookingsPage() {
   const params = { ...filters, status: status || undefined, ordering: (sort.dir === 'desc' ? '-' : '') + sort.key, page, page_size: PAGE_SIZE }
   const { data, loading, error, reload } = useAsync(() => listBookings(params), [JSON.stringify(params), refreshKey])
   const { data: services } = useAsync(listServices)
+  const { data: fuSummary } = useAsync(followUpSummary, [refreshKey], { enabled: isManager })
   const { data: farmer } = useAsync(() => getFarmer(farmerId), [farmerId], { enabled: !!farmerId })
 
   // One cheap request per status (page_size=1, we only read `count`)
@@ -93,6 +97,12 @@ export default function BookingsPage() {
       <PageHeader eyebrow="Operations" title="Bookings" description="Every request from first call to invoice. Schedule, start and complete jobs from here."
         actions={isManager && <Button variant="accent" icon={<Plus className="h-4 w-4" />} onClick={() => openForm()}>New booking</Button>} />
 
+      {isManager && (
+        <Tabs className="mb-4" value={showFollowups ? 'followups' : ''} onChange={(v) => setParam('tab', v)}
+          tabs={[{ value: '', label: 'All bookings' }, { value: 'followups', label: 'Harvest follow-ups', count: fuSummary?.recommended }]} />
+      )}
+
+      {showFollowups ? <FollowUpsPanel onChanged={refreshAll} /> : (
       <Panel flush>
         <Tabs className="overflow-x-auto px-2" tabs={tabs} value={status} onChange={setStatus} />
         <div className="flex flex-col gap-3 border-b border-stone-200 p-3 md:flex-row md:flex-wrap md:items-center">
@@ -166,6 +176,7 @@ export default function BookingsPage() {
           </div>
         )}
       </Panel>
+      )}
 
       {services && (
         <BookingFormDialog open={formState.open} onOpenChange={(o) => setFormState((s) => ({ ...s, open: o }))} booking={formState.booking}

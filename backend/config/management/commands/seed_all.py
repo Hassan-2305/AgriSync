@@ -23,6 +23,7 @@ ORDER = [
     "seed_toolrental",     # tool units + rentals
     "seed_fieldwork",      # executions, fuel logs, photos, sync conflicts
     "seed_finance",        # invoice terms, wages, equipment assets, subsidy
+    "seed_followups",      # harvest -> straw-reaper follow-up recommendations
     "seed_platform",       # offline-sync conflicts for the manager review queue
 ]
 NOT_STEPS = {"seed_all", "seed_scale"}  # seed_scale is opt-in (bulk mode)

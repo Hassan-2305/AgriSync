@@ -192,4 +192,18 @@ def complete_booking(booking, *, actual_quantity, actual_start=None, actual_end=
             machine.save(update_fields=["engine_hours"])
 
     create_invoice_for_booking(booking)
+    _recommend_residue_followup(booking)
     return booking
+
+
+def _recommend_residue_followup(booking):
+    """Harvest -> residue management: recommend a straw-reaper booking (idempotent; must never block completion)."""
+    import logging
+
+    from .followups import recommend_followup
+
+    try:
+        with transaction.atomic():
+            recommend_followup(booking)
+    except Exception:
+        logging.getLogger(__name__).exception("Could not create the harvest follow-up for %s", booking.reference)

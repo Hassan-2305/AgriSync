@@ -9,7 +9,7 @@ from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from bookings.models import Booking
+from bookings.models import Booking, Service
 from config.testing import make_farmer, make_fleet, make_services, make_users
 from equipment.models import Equipment, Operator
 from farmers.models import Village
@@ -327,6 +327,19 @@ class ActionTests(Base):
 
     def find(self, key):
         return next((a for a in self.alerts() if a["key"] == key), None)
+
+    def test_harvest_followup_pending_alert_after_one_day(self):
+        from bookings.models import FollowUp
+        reaper = Service.objects.create(code="straw", name="Straw Reaper", billing_unit="acre", unit_price=D("700"),
+                                        required_categories=["tractor", "straw_reaper"], operator_skill="straw_reaper", acres_per_hour=D("2.5"))
+        src = self.booking("completed", service="combine", actual_quantity=D("3"))
+        f = FollowUp.objects.create(source_booking=src, target_service=reaper, recommended_quantity=D("3"), recommended_date=timezone.localdate())
+        self.assertIsNone(self.find(f"harvest_followup:{f.id}"))  # younger than a day
+        FollowUp.objects.filter(pk=f.pk).update(created_at=timezone.now() - timedelta(days=2))
+        a = self.find(f"harvest_followup:{f.id}")
+        self.assertEqual((a["type"], a["severity"], a["link"]), ("harvest_followup_pending", "medium", "/bookings?tab=followups"))
+        FollowUp.objects.filter(pk=f.pk).update(status="dismissed")  # decided -> alert disappears by itself
+        self.assertIsNone(self.find(f"harvest_followup:{f.id}"))
 
     def test_maintenance_overdue(self):
         t = self.fleet["tractor"]

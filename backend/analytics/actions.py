@@ -47,6 +47,7 @@ TYPES = {
     "missed_call": "Missed call to return",
     "field_dispute": "Field job needs review",
     "sync_conflict": "Sync conflict to review",
+    "harvest_followup_pending": "Harvest follow-up pending",
 }
 # Types an operator may see (operational, no money) - and then only where the operator is personally involved.
 OPERATOR_TYPES = {"maintenance_due", "breakdown_bookings", "leave_conflict", "rain_risk", "field_dispute"}
@@ -352,11 +353,29 @@ def gen_sync_conflicts(ctx):
     return out
 
 
+def gen_harvest_followups(ctx):
+    from bookings.models import FollowUp
+    cutoff = ctx.now - timedelta(days=1)
+    qs = (FollowUp.objects.filter(status=FollowUp.Status.RECOMMENDED, created_at__lt=cutoff)
+          .select_related("source_booking__farmer__village", "target_service"))
+    out = []
+    for f in qs:
+        b = f.source_booking
+        out.append(Alert(f"harvest_followup:{f.id}", "harvest_followup_pending", "medium",
+                         f"Straw reaper follow-up pending: {b.farmer.name} ({b.reference})",
+                         f"{b.farmer.village.name} - {f.recommended_quantity} acres were harvested; no residue-management booking has been confirmed yet. "
+                         "Unmanaged stubble is often burned, which can cost farmers Kisan Samman Nidhi and MSP sales.",
+                         {"type": "booking", "id": b.id, "label": b.reference}, "Confirm the straw reaper booking or dismiss the recommendation with a note.",
+                         "/bookings?tab=followups", f.created_at))
+    return out
+
+
 GENERATORS = [
     ("maintenance_due", gen_maintenance), ("breakdown_bookings", gen_breakdown_bookings), ("urgent_unassigned", gen_urgent_unassigned),
     ("leave_conflict", gen_leave_conflict), ("rain_risk", gen_rain), ("tool_overdue", gen_tool_overdue), ("low_stock", gen_low_stock),
     ("payment_overdue", gen_payment_overdue), ("emi_due", gen_emi), ("subsidy_pending", gen_subsidy), ("missed_call", gen_missed_calls),
     ("field_dispute", gen_field_disputes), ("sync_conflict", gen_sync_conflicts),
+    ("harvest_followup_pending", gen_harvest_followups),
 ]
 
 

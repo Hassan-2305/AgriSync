@@ -88,3 +88,38 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"{self.reference} - {self.farmer} - {self.service.name}"
+
+
+class FollowUp(models.Model):
+    """
+    A recommended straw-reaper booking after a combine-harvester job is completed (residue management).
+    One per source booking. Confirming it creates a real booking (created_booking); dismissing keeps the note.
+    """
+
+    class Status(models.TextChoices):
+        RECOMMENDED = "recommended", "Recommended"
+        CONFIRMED = "confirmed", "Confirmed"
+        DISMISSED = "dismissed", "Dismissed"
+
+    source_booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="followup")
+    target_service = models.ForeignKey(Service, on_delete=models.PROTECT, related_name="followups")
+    recommended_quantity = models.DecimalField(max_digits=8, decimal_places=2, help_text="Acres = the harvested acres")
+    recommended_date = models.DateField()
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.RECOMMENDED)
+    created_booking = models.OneToOneField(Booking, null=True, blank=True, on_delete=models.SET_NULL, related_name="followup_origin")
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_by = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(status="confirmed") | models.Q(created_booking__isnull=False),
+                name="followup_confirmed_needs_booking"),
+            models.CheckConstraint(condition=models.Q(recommended_quantity__gt=0), name="followup_quantity_positive"),
+        ]
+
+    def __str__(self):
+        return f"Follow-up for {self.source_booking_id} ({self.status})"
