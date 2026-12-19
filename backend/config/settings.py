@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "toolrental",
     "analytics",
     "simulator",
+    "geo",
 ]
 
 MIDDLEWARE = [
@@ -135,3 +136,6 @@ DEPOT_NAME = os.environ.get("DEPOT_NAME", "Dharti Agri Rentals depot, Indore")
 DEPOT_LAT = float(os.environ.get("DEPOT_LAT", 22.7196))
 DEPOT_LON = float(os.environ.get("DEPOT_LON", 75.8577))
 TRAVEL_SPEED_KMPH = float(os.environ.get("TRAVEL_SPEED_KMPH", 25))
+
+# Field mapping: flag (for manager review) when map-estimated and recorded acres differ by more than this percent.
+GEO_DISCREPANCY_THRESHOLD_PCT = float(os.environ.get("GEO_DISCREPANCY_THRESHOLD_PCT", 10))

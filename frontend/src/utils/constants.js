@@ -23,6 +23,8 @@ export const EQUIPMENT_STATUS = {
   in_use: { label: 'In use', tone: 'brand' },
   maintenance: { label: 'Maintenance', tone: 'warning' },
   out_of_service: { label: 'Out of service', tone: 'danger' },
+  breakdown: { label: 'Breakdown', tone: 'danger' },
+  under_repair: { label: 'Under repair', tone: 'warning' },
 }
 
 export const ALERT_LEVEL = {
