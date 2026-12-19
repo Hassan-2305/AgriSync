@@ -15,7 +15,7 @@ from scheduling.models import Reservation
 SERVICE_DUE_WARNING_HOURS = Decimal("25")
 
 
-def build_dashboard():
+def build_dashboard(rng=None, include_money=True):
     now = timezone.now()
     today = timezone.localdate()
     day_start = timezone.make_aware(datetime.combine(today, time.min))
@@ -106,7 +106,17 @@ def build_dashboard():
             for b in recent
         ],
         "alerts": build_alerts(now),
+        **_range_block(rng, include_money),
     }
+
+
+def _range_block(rng, include_money):
+    """Additive V2 block: date-range KPIs. Everything above stays exactly as before (existing components read it)."""
+    from analytics.ranges import resolve_range
+    from .kpis import build_kpis
+    rng = rng or resolve_range("month")
+    kpis = build_kpis(rng, include_money)
+    return {"range": rng.as_dict(), "kpis": kpis, "warnings": kpis["warnings"]}
 
 
 def build_alerts(now):

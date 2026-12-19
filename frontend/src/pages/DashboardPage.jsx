@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Bell } from 'lucide-react'
 import { PageHeader, Panel, Skeleton, ErrorState, buttonVariants } from '../components/ui'
 import { ActivityChart } from '../components/charts/ActivityChart'
 import { FleetBreakdown } from '../components/charts/FleetBreakdown'
@@ -10,6 +10,10 @@ import { FinanceStrip } from '../components/dashboard/FinanceStrip'
 import { OperationsBlock } from '../components/dashboard/OperationsBlock'
 import { RecentBookings } from '../components/dashboard/RecentBookings'
 import { SecondaryMetrics } from '../components/dashboard/SecondaryMetrics'
+import { RangeKpis } from '../components/dashboard/RangeKpis'
+import { RangeFilter, toParams } from '../components/analytics/RangeFilter'
+import { useLocalStorage } from '../hooks/useLocalStorage'
+import { getActionSummary } from '../services/analytics'
 import { useAuth } from '../services/auth'
 import { useAsync } from '../hooks/useAsync'
 import { getDashboard } from '../services/dashboard'
@@ -28,12 +32,15 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const { data, loading, error, reload } = useAsync(getDashboard)
+  const [range, setRange] = useLocalStorage('kf_dashboard_range', { range: 'month' })
+  const params = useMemo(() => toParams(range), [range])
+  const { data, loading, error, reload } = useAsync(() => getDashboard(params), [JSON.stringify(params)])
+  const actions = useAsync(getActionSummary, [])
 
   useEffect(() => {
-    const t = setInterval(() => reload({ silent: true }), 60000)
+    const t = setInterval(() => { reload({ silent: true }); actions.reload({ silent: true }) }, 60000)
     return () => clearInterval(t)
-  }, [reload])
+  }, [reload, actions.reload]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const firstName = (user?.full_name || user?.username || '').split(' ')[0]
   const summary = data
@@ -49,12 +56,27 @@ export default function DashboardPage() {
         <Panel><ErrorState message={error} onRetry={reload} /></Panel>
       ) : (
         <div className="space-y-6">
+          <div className="rise space-y-4" style={{ '--i': 0 }}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <RangeFilter value={range} onChange={setRange} resolved={data.range} />
+              {actions.data && (
+                <Link to="/actions" className="group flex items-center gap-3 rounded-lg border border-stone-200 bg-white px-4 py-2.5 shadow-sm transition-colors hover:border-forest-300">
+                  <Bell className="h-4 w-4 text-forest-400" aria-hidden />
+                  <span className="text-sm"><b className="num font-display">{actions.data.open}</b> open alert{actions.data.open === 1 ? '' : 's'}
+                    {actions.data.by_severity.critical > 0 && <b className="num ml-1.5 rounded-full bg-danger px-2 py-0.5 text-xs text-white">{actions.data.by_severity.critical} critical</b>}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              )}
+            </div>
+            <RangeKpis kpis={data.kpis} />
+          </div>
+
           <div className="rise grid gap-4 lg:grid-cols-3" style={{ '--i': 0 }}>
             <div className="lg:col-span-2"><OperationsBlock totals={data.totals} todayCount={data.today_schedule.length} schedule={data.today_schedule} /></div>
             <SecondaryMetrics totals={data.totals} />
           </div>
 
-          {data.finance && <div className="rise" style={{ '--i': 1 }}><FinanceStrip finance={data.finance} /></div>}
+          {data.finance && <div className="rise" style={{ '--i': 1 }}><p className="micro-label mb-2">All-time billing position</p><FinanceStrip finance={data.finance} /></div>}
 
           <div className="rise grid gap-4 lg:grid-cols-3" style={{ '--i': 2 }}>
             <Panel className="lg:col-span-2" caption="Last 14 days" title="Booking activity"><ActivityChart data={data.activity} /></Panel>
