@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens as CSS variables (mirrors tailwind.config.js) so custom CSS / SVG can use them. */
+:root {
+  --forest: #173d2d;
+  --leaf: #729b50;
+  --canvas: #f6f5ef;
+  --harvest: #d6a354;
+  --ink: #202923;
+  --line: #e4e1d5;
+  --danger: #b4432f;
+  --success: #2f6b3f;
+  --info: #1f6577;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4 { @apply font-display tracking-tight text-ink; }
+  :focus-visible { @apply outline-none ring-2 ring-harvest ring-offset-2 ring-offset-canvas; }
+  ::selection { background: #d6a35455; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+}
+
+@layer components {
+  /* Uppercase micro-label used for section captions and table headers */
+  .micro-label { @apply text-micro font-semibold uppercase text-ink-muted; }
+  /* Numbers that must line up in columns (money, quantities) */
+  .num { @apply tabular-nums; font-feature-settings: 'tnum'; }
+  .font-kpi { @apply font-display font-extrabold tabular-nums tracking-tight; }
+  .page-enter { @apply animate-fade-in; }
+}
+
+/* Slim scrollbars inside tables / panels */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: #d2cebf transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
