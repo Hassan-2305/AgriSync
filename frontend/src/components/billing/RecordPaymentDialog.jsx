@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button, Dialog, Field, Input, Select } from '../ui'
 import { recordPayment } from '../../services/invoices'
@@ -12,9 +12,11 @@ export function RecordPaymentDialog({ open, onOpenChange, invoice, onSaved }) {
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const outstanding = invoice?.outstanding ?? 0
+  // One key per opened dialog: a double-click or retry can never record the same payment twice.
+  const keyRef = useRef('')
 
   useEffect(() => {
-    if (open) { setForm({ amount: '', method: 'cash', reference: '' }); setErrors({}) }
+    if (open) { setForm({ amount: '', method: 'cash', reference: '' }); setErrors({}); keyRef.current = crypto.randomUUID?.() ?? String(Date.now()) + Math.random() }
   }, [open, invoice?.id])
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
@@ -27,7 +29,7 @@ export function RecordPaymentDialog({ open, onOpenChange, invoice, onSaved }) {
     setSaving(true)
     setErrors({})
     try {
-      const updated = await recordPayment(invoice.id, { amount: amount.toFixed(2), method: form.method, reference: form.reference.trim() })
+      const updated = await recordPayment(invoice.id, { amount: amount.toFixed(2), method: form.method, reference: form.reference.trim(), idempotency_key: keyRef.current })
       toast.success(`${formatINR(amount)} recorded on ${invoice.reference}`)
       onOpenChange(false)
       onSaved(updated)
@@ -68,7 +70,7 @@ export function RecordPaymentDialog({ open, onOpenChange, invoice, onSaved }) {
         <Field label="Method" error={errors.method} required>
           <Select value={form.method} onChange={set('method')} options={Object.entries(PAYMENT_METHODS).map(([value, label]) => ({ value, label }))} />
         </Field>
-        <Field label={form.method === 'upi' ? 'UPI transaction ID' : 'Reference'} error={errors.reference} hint="Optional">
+        <Field label={form.method === 'upi' ? 'UPI transaction ID (UTR)' : 'Receipt reference'} error={errors.reference} hint={form.method === 'upi' ? 'Recorded as you type it - KrishiFlow does not process or verify UPI payments.' : 'Optional'}>
           <Input value={form.reference} onChange={set('reference')} autoComplete="off" />
         </Field>
       </form>
