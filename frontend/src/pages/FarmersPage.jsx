@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Eye, MapPin, MoreHorizontal, Pencil, Plus, Power, Search, Users, X } from 'lucide-react'
 import {
@@ -76,7 +76,8 @@ export default function FarmersPage() {
   const { data: landUnits } = useAsync(listLandUnits)
 
   const onSort = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'name' ? 'asc' : 'desc' }))
-  const openFarmer = (f) => setSearchParams({ farmer: f.id })
+  const navigate = useNavigate()
+  const openFarmer = (f) => navigate(`/farmers/${f.id}`)  // full CRM profile page
   const closeFarmer = () => setSearchParams({})
   const refreshAll = () => { reload({ silent: true }); setRefreshKey((k) => k + 1) }
   const openForm = (farmer = null) => setFormState({ open: true, farmer })

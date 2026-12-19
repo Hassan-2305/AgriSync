@@ -59,7 +59,7 @@ function EstimatePanel({ service, quantity }) {
 }
 
 /** Create a booking, or edit a pending one (pass `booking`). API validation errors land under each field. */
-export function BookingFormDialog({ open, onOpenChange, booking, services, onSaved }) {
+export function BookingFormDialog({ open, onOpenChange, booking, services, onSaved, initialFarmerId }) {
   const editing = !!booking
   const [form, setForm] = useState(() => toForm(booking))
   const [farmer, setFarmer] = useState(null)
@@ -71,7 +71,8 @@ export function BookingFormDialog({ open, onOpenChange, booking, services, onSav
     if (!open) return
     setForm(toForm(booking)); setErrors({}); setFarmer(null)
     if (booking) getFarmer(booking.farmer).then(setFarmer).catch(() => {})
-  }, [open, booking])
+    else if (initialFarmerId) getFarmer(initialFarmerId).then(setFarmer).catch(() => {}) // optional: pre-select (used by the farmer profile)
+  }, [open, booking, initialFarmerId])
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const service = services.find((s) => String(s.id) === form.service)

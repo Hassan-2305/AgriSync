@@ -81,7 +81,8 @@ def describe_requirements(service):
 
 
 @transaction.atomic
-def create_booking(*, farmer, service, requested_date, quantity, preferred_time=None, needed_by=None, notes="", allow_past=False):
+def create_booking(*, farmer, service, requested_date, quantity, preferred_time=None, needed_by=None, notes="", allow_past=False,
+                   agreed_rate=None, field=None, urgency=0, urgency_reason=""):
     if not farmer.is_active:
         raise BusinessError("This farmer is deactivated.", code="validation_error", status_code=http.HTTP_400_BAD_REQUEST)
     if not service.is_active:
@@ -91,11 +92,13 @@ def create_booking(*, farmer, service, requested_date, quantity, preferred_time=
     if needed_by and needed_by < requested_date:
         raise BusinessError("'Needed by' cannot be before the requested date.", code="validation_error", status_code=http.HTTP_400_BAD_REQUEST)
 
-    duration, amount = compute_pricing(service, quantity)
-    booking = Booking.objects.create(
+    # agreed_rate (optional): a negotiated price (e.g. a farmer group's rate), snapshotted onto the booking.
+    rate = service.unit_price if agreed_rate is None else Decimal(agreed_rate)
+    duration, amount = compute_pricing(service, quantity, rate)
+    booking = Booking.objects.create(field=field, urgency=urgency, urgency_reason=urgency_reason,
         farmer=farmer, service=service, requested_date=requested_date, preferred_time=preferred_time,
         needed_by=needed_by, quantity=quantity, estimated_duration_hours=duration,
-        agreed_rate=service.unit_price, estimated_amount=amount, notes=notes,
+        agreed_rate=rate, estimated_amount=amount, notes=notes,
     )
     booking.reference = f"BK-{booking.pk:05d}"  # human-friendly, derived from the primary key
     booking.save(update_fields=["reference"])

@@ -105,8 +105,8 @@ class BookingViewSet(viewsets.ModelViewSet):
         data.is_valid(raise_exception=True)
         result = scheduler.allocate_booking(booking, fixed_start=data.validated_data.get("start"))
         if not result.scheduled:
-            raise BusinessError(result.message, code="no_capacity")  # booking stays Pending
-        return Response({"message": result.message, "booking": self._fresh(booking)})
+            raise BusinessError(result.message, code="no_capacity", details={"explanation": result.explanation})  # booking stays Pending
+        return Response({"message": result.message, "booking": self._fresh(booking), "explanation": result.explanation})
 
     @extend_schema(request=StartSerializer, responses={200: BookingSerializer})
     @action(detail=True, methods=["post"])
