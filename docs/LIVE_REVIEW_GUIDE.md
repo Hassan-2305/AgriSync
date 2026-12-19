@@ -93,3 +93,17 @@ Backend and frontend hot-reload from the mounted folders - no rebuild after code
 3. Bad migration: `docker compose exec backend python manage.py migrate <app> <previous_number>` then delete the new migration file.
 4. Database messed up: `docker compose down -v && docker compose up -d` (fresh DB + auto re-seed).
 5. Frontend blank: check the browser console and `docker compose logs frontend`.
+
+## KrishiFlow 2.0 additions: questions reviewers may ask
+Details: `ARCHITECTURE.md`, `SCHEDULING_ENGINE.md`, `FEATURE_MATRIX.md`, `KNOWN_LIMITATIONS.md`.
+
+1. **Is the Autopilot AI? Is it optimal?** No AI. It is an explainable greedy heuristic: bookings in fair-queue order, each gets the earliest slot where all hard rules hold, ties broken by weighted preferences (`SchedulingConfig`). It never claims optimality (`scheduling/engine.py`).
+2. **How do you stop a double booking when two managers click at once?** Row locks in a fixed order (bookings, machines, operators) plus PostgreSQL exclusion constraints on `scheduling_reservation`; the loser gets a business error ("another reservation took it first"). Apply re-validates every previewed item against live data.
+3. **Can someone jump the queue?** Urgency counts only with a recorded reason, and anything waiting past `aging_hours` is promoted so nobody starves. The reason text itself is not judged. Urgency never overrides hard constraints. (Note: older v2 simulator text says the reason is not checked; the engine code checks it is present.)
+4. **Is the Simulator safe to run on live data?** It runs the real engines inside a transaction that is deliberately rolled back, under an advisory lock, and stores a before/after row-count digest of 24 tables; tests assert nothing changed. ID sequences still advance.
+5. **What happens if the operator has no signal?** The PWA queues every action in IndexedDB with a unique `op_id`; `POST fieldwork/sync/` is idempotent (replays return the stored result, so no second invoice) and conflicts go to the Review queue. Tested in Chrome DevTools offline only.
+6. **How is the bill computed when farmer and operator disagree on area?** From the authorised quantity: manager-approved figure, else recorded. If recorded acres differ from the declared/mapped area by more than 15% the job is `disputed` and not billed until verified; stuck time is non-billable by default.
+7. **Does it send WhatsApp/SMS or process UPI?** No. Hindi/English messages and reminders are drafts (copy or `wa.me` link); UPI is a typed reference only. Say so plainly.
+8. **Do the profitability numbers equal profit?** No: operating contribution (revenue - fuel - maintenance - operator cost). The invoice is split by reserved machine-hours while fuel attaches to the tractor, so tractors can look negative on thin demo data.
+9. **Is the weather real?** Open-Meteo forecast and past rain are real (dry outside monsoon); a SIMULATED panel demos the 100 mm story. A forecast alone never makes a village ready: a manager confirms.
+10. **What is missing from the PDF?** The automatic straw-reaper follow-up booking after harvest (see `FEATURE_MATRIX.md`).

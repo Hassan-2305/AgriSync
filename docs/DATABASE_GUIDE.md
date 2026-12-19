@@ -18,6 +18,32 @@ erDiagram
   BOOKING ||--o| INVOICE : "billed by"
   FARMER ||--o{ INVOICE : owes
   INVOICE ||--o{ PAYMENT : receives
+  FARMER ||--o{ FARMFIELD : owns
+  VILLAGE ||--o{ FARMFIELD : "located in"
+  FARMFIELD ||--o{ BOOKING : "worked on"
+  FARMER ||--o{ BOOKINGREQUEST : "may link"
+  BOOKINGREQUEST ||--o| BOOKING : "converted to"
+  FARMERGROUP ||--o{ GROUPRATE : "agreed rates"
+  FARMERGROUP }o--o{ FARMER : "members"
+  BOOKING ||--o| JOBEXECUTION : "recorded by"
+  JOBEXECUTION ||--o{ JOBDOWNTIME : has
+  JOBEXECUTION ||--o{ JOBPHOTO : has
+  EQUIPMENT ||--o{ FUELLOG : "fuelled"
+  EQUIPMENT ||--o{ BREAKDOWNINCIDENT : "breaks down"
+  BREAKDOWNINCIDENT ||--o{ RECOVERYPROPOSAL : "proposes"
+  RECOVERYPROPOSAL ||--o{ RECOVERYITEM : contains
+  EQUIPMENT ||--o{ MAINTENANCEORDER : serviced
+  SPAREPART ||--o{ STOCKMOVEMENT : moves
+  TOOLUNIT ||--o{ TOOLRENTAL : "rented as"
+  FARMER ||--o{ TOOLRENTAL : holds
+  TOOLRENTAL ||--o{ DEPOSITLEDGER : "deposit entries"
+  INVOICE ||--o{ INVOICELINE : "extra lines"
+  INVOICE ||--o{ CREDITNOTE : corrected
+  PAYPERIOD ||--o{ WAGEENTRY : pays
+  OPERATOR ||--o{ WAGEENTRY : earns
+  EQUIPMENTASSET ||--o{ EMIPAYMENT : schedules
+  EQUIPMENTASSET ||--o{ SUBSIDYCLAIM : claims
+  OPERATOR ||--o{ OPERATORLEAVE : "on leave"
 ```
 
 ## Tables (Django `app_model`)
@@ -78,3 +104,38 @@ SQL skips serializers, `services.py` rules, signals and `Farmer.save()` (which c
 `UPDATE bookings_booking SET status='completed'` leaves reservations and no invoice; changing `finance_invoice.amount_paid` without a `finance_payment` row breaks the books.
 What the **database itself** still refuses: overlapping reservations, `amount_paid > total_amount`, non-positive payments, a second invoice per booking, duplicate codes/phones.
 **Safe changes**: use the API / admin / `python manage.py shell` (calls the same code), and for schema changes edit `models.py` -> `makemigrations` -> `migrate`. Back up first: `docker compose exec db pg_dump -U krishiflow krishiflow > backup.sql` (do not commit dumps).
+
+## KrishiFlow 2.0 tables and constraints
+Run `\dt` for the full list; the notable additions (Django `app_model`) and the rules the database itself enforces:
+
+| Table | Notable constraints / indexes |
+|---|---|
+| `scheduling_operatorleave` | `start_date <= end_date` check |
+| `scheduling_schedulingconfig` | single row (id = 1, forced in `save()`) |
+| `scheduling_scheduleplan` | stored preview (JSON items/result); status proposed / applied / discarded |
+| `crm_farmfield` | `declared_acres > 0`; area stored as original value/unit plus an acre snapshot |
+| `crm_fieldcroprecord` | unique (field, season, year) |
+| `crm_districtlandunit` | unique (district, unit); factor > 0 |
+| `crm_groupmembership`, `crm_grouprate` | unique (group, farmer); price > 0; `valid_to >= valid_from` |
+| `crm_bookingrequest` | one-to-one `converted_booking`; quantity null or > 0 |
+| `weather_weatherrule` | threshold > 0; accumulation 1-30 days |
+| `weather_villageweather` | one row per village (cache) |
+| `fieldwork_jobexecution` | one per booking; `meter_end >= meter_start`; acres > 0; `end_at > start_at` |
+| `fieldwork_fuellog` | litres, price, total > 0 |
+| `fieldwork_syncoperation` | unique `op_id` (idempotent offline sync) |
+| `fleet_sparepart` | `stock >= 0` |
+| `fleet_stockmovement` | non-zero quantity; sign matches kind |
+| `fleet_breakdownincident` | partial unique: one non-resolved incident per machine; lat/lon ranges |
+| `fleet_recoveryitem` | unique (proposal, booking) |
+| `toolrental_toolrental` | partial unique: one open rental per tool; rate > 0; amounts non-negative |
+| `toolrental_depositledger` | amount > 0 (append-only ledger of deposit/charge/refund entries) |
+| `finance_invoice` (extended) | `total = base + extra - discount + tax - credited` check; components non-negative |
+| `finance_invoiceline`, `finance_creditnote` | immutable rows (`ImmutableModel`); amount > 0 |
+| `finance_wageentry` | unique (operator, booking): a work record is never paid twice |
+| `finance_payperiod` | unique (start, end); `start <= end` |
+| `finance_emipayment` | unique (asset, sequence) |
+| `finance_subsidyclaim` | percent 0-100 |
+| `analytics_alertstate` | stores only manager decisions on alerts (snooze needs an until-time) |
+| `simulator_simulationrun` | stored results of rolled-back runs |
+
+Direct SQL still bypasses services (for example payments should go through the API so ledgers, row locks and idempotency keys apply); the constraints above are what the database refuses regardless.

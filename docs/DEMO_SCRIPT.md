@@ -1,0 +1,38 @@
+# Demo Script (3-5 minutes)
+
+Setup: `docker compose up -d` (demo data seeds on start when `SEED_DEMO_ON_START=1`; wait about 60 s on a fresh volume). Open http://localhost:5180.
+Two windows: Window A = desktop Chrome for the manager. Window B = an Incognito Chrome window resized to about 390 px wide, for the operator (the JWT is kept in `localStorage`, which a normal second window would share with the manager session).
+Logins (development only): `manager` / `Krishi@123` and `operator1` / `Krishi@123`.
+**Live data vs simulated:** steps marked LIVE change the database. Everything in the Simulator (`/simulator`) runs the real code inside a rolled-back transaction and changes nothing. All demo data is synthetic.
+Exact numbers depend on the seed and today's date; read them off the screen rather than quoting this script.
+
+## Main flow
+
+| # | Where (click path) | Say | Expect |
+|---|---|---|---|
+| 1 | Window A, `/login` as `manager`. Land on `/` (Dashboard = owner command centre). Try the range selector: Today, Week, Season. | "This is the owner's one screen: income collected vs invoiced, fleet utilisation, money outstanding, all computed from live records." | KPI cards change with the range. Read-only. |
+| 2 | Click the bell in the top bar, then `Action centre` (`/actions`). | "Instead of the diary, the system tells the owner what needs attention: breakdowns hitting bookings, operator leave clashes, overdue tools, low stock, dues, EMIs. Each one explains why and links to the fix." | A list of alerts with severity, explanation and a recommended action. Acknowledge / snooze are LIVE but harmless; skip them. |
+| 3 | Sidebar Insights > `Simulator` (`/simulator`). Choose scenario 1 "Monsoon demand surge", leave defaults, click `Run simulation`. | "Rain crosses 100 mm and twenty farmers want a seed drill in five days. This is the real scheduler running on a copy that is rolled back. Nothing live changes, and the screen proves it." | SIMULATED banner, metrics, fair queue, unresolved requests, comparison with first-come-first-served, and an isolation panel showing row counts unchanged. NOT LIVE. |
+| 4 | In the result, open the fair queue and the "sarpanch's cousin" / urgency section. | "Fair order everyone can see. A request jumps the queue only with a recorded reason, and anything waiting too long is promoted so nobody starves. Hard rules, such as machine free, operator on shift, no double booking, are never bypassed." | Queue shows arrival vs served position with a sentence of reason per request. Note: the doc `docs/v2/simulator.md` says the engine does not check the justification; the engine code requires a non-empty recorded reason (see `KNOWN_LIMITATIONS.md`), so describe what the screen shows. |
+| 5 | Back in the Simulator pick scenario 2 "Machine breakdown", `Run simulation`. Then, for the live equivalent, go to `/fleet` (Fleet health). | "A combine stops mid-field with farmers waiting. The system proposes who moves where, bills the finished part, books the remainder, and drafts the message to each waiting farmer. Nothing is sent: drafts only." | Simulator shows affected bookings, before/after, delays, draft messages. On `/fleet`, the Machine health tab shows HC-02 and a "repair delayed: waiting for part" banner. Optional LIVE: `Report breakdown` on a booked machine, tab `Breakdown recovery`, review, `Approve recovery plan`. Skip in the 90 s version. |
+| 6 | Sidebar `Farmers` (`/farmers`), click a farmer row to open `/farmers/:id`. In the Fields area click `View on map` on a field card. | "Each field is saved once, in acres, with the farmer's own unit kept. The map outline gives an independent area estimate (not a land survey)." | Farmer profile (fields, bookings, dues, timeline), then `/map?field=<id>` focused on the field. If it has no outline the button reads `View / draw on map`. |
+| 7 | Window B (phone-sized), go to http://localhost:5180/login, sign in as `operator1`. Open `/operator`. Press F5 once so the service worker caches the app. | "The operator's phone: big buttons, English and Hindi labels, only their own jobs." | Tabs Jobs / Sync / Me at the bottom. |
+| 8 | Window B DevTools (F12) > Network > throttling `Offline`. | "Fields have poor signal, so it must work offline." | Header turns amber "Offline". |
+| 9 | Open a job, enter the hour meter, add a photo, `Start job`. Then `Complete job` (end meter, acres, photo) and have the farmer type a name and sign in "Step 4 - Farmer confirms". | "Meter, area, photo and the farmer's own confirmation on the screen. The bill will follow from what was recorded." | Entries queue; the Sync tab lists them as waiting; reload still works. LIVE once synced. |
+| 10 | Set throttling back to `No throttling`. Wait or press `Sync now`. | "Each action carries a unique id, so syncing twice can never create two invoices." | Entries show synced. |
+| 11 | Window A: `/review` (Review queue), open a finished acre job, review recorded vs booked acres and downtime (tick which stops are billable), choose the recorded figure and verify. Then `/billing` and open the invoice. | "If the area disagrees with the field record by more than 15%, the job is held and not billed until the manager verifies. Stuck time is non-billable unless the manager decides otherwise." | Verified job; invoice shows recorded basis (area/hours/meter). LIVE. If nothing is awaiting review, open any completed invoice in `/billing`. |
+| 12 | `/khata` (Digital Khata), pick the farmer with dues, `Record payment`, choose UPI, enter a partial amount and a reference, save. | "Partial payments, cash or UPI, oldest invoice first. UPI is only recorded: staff type the reference; we never touch the bank." | Balance drops, status becomes Partly paid. LIVE. A second identical submission is rejected/replayed, not double-counted. |
+| 13 | `/analytics` (manager). | "Which machines made money, which sat idle, who owes by village, CSV to share. This is operating contribution, not accounting profit, and the page shows the method." | Machine table with flags (underutilised, high cost/hour), village dues, `Export` CSV. On the thin demo data some tractors can show negative contribution (known limitation: fuel attaches to the tractor, invoice is split by machine-hours). |
+
+## 90-second fallback
+1. `/` Dashboard, switch range to Season (10 s). 2. `/actions` (10 s). 3. `/simulator` > Monsoon demand surge > `Run simulation`, point to fair queue and the isolation panel (35 s). 4. `/khata` > `Record payment` (15 s). 5. `/analytics` (20 s). If the operator step is wanted: show `/operator` only, no offline demo.
+
+## If something goes wrong
+- Page blank or API errors: `docker compose logs --tail 50 backend`; `docker compose restart backend`.
+- Stale or odd data, or a demo step was consumed: `docker compose down -v && docker compose up -d`, then wait about 60 s for migrate + seed (`seed_all`). `down -v` deletes the database volume.
+- Re-seed without wiping: `docker compose exec backend python manage.py seed_all` (idempotent).
+- Weather shows no rain: Open-Meteo returns real data (dry off-season) or "No data" without internet. Use `/weather` > Weather simulation (SIMULATED banner), then `Confirm field conditions`. Simulator scenario 1 does not need the internet.
+- Map tiles blank: no internet to OpenStreetMap; the page shows a notice, field data still works.
+- Operator offline demo does nothing: reload once online first so the service worker is installed; Chrome only.
+- Both sessions log each other out: the manager and operator must be in different browser profiles (use Incognito for the operator window).
+- Ports busy: change `FRONTEND_PORT`, `BACKEND_PORT`, `DB_PORT` in `.env` and rerun `docker compose up -d`.

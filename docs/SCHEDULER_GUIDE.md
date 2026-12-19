@@ -1,5 +1,7 @@
 # Scheduler Guide
 
+> **Phase-1 guide.** This describes the original scheduler (`scheduler.py`) as built in Phase 1. The current engine (explainable Autopilot, preview/apply, fair queue with urgency and aging, travel estimates, reschedule) is documented in [`SCHEDULING_ENGINE.md`](SCHEDULING_ENGINE.md); where the two differ, the new document is correct.
+
 File: `backend/scheduling/scheduler.py` (rules) · `backend/scheduling/models.py` (`Reservation` + DB constraints).
 It is an **explainable greedy heuristic**, not a global optimiser. It never claims the best possible plan, only the
 earliest feasible one for each booking in first-come-first-served order.
