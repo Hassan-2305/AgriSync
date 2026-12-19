@@ -204,13 +204,14 @@ def run(sim):
             "queue_reason": cousin["queue_reason"], "scheduled": cousin["scheduled"], "start": cousin.get("start"),
             "start_if_strict_fcfs": cousin["start_if_strict_fcfs"], "others_pushed_back": pushed,
             "urgency_enabled_in_live_config": orig_urgency,
-            "finding": ("The engine takes the urgency level exactly as entered. It does not check the written justification, so an "
-                        "unjustified 'critical' request is ranked ahead of earlier arrivals; the hard constraints (machines, skills, leave, "
-                        "deadlines) are never bypassed, and only the queue order changes. The missing reason is visible in the queue, and "
-                        "turning urgency off in the scheduling preferences restores strict first-come-first-served."),
+            "finding": ("The engine counts a claimed urgency level only when a written reason is on record. A 'critical' request with no "
+                        "reason is treated as normal priority and keeps its first-come-first-served place; it can still gain priority later "
+                        "through the anti-starvation aging rule. The hard constraints (machines, skills, leave, deadlines) are never bypassed. "
+                        "The reason for the ranking is shown in the queue, and turning urgency off in the scheduling preferences gives strict "
+                        "first-come-first-served."),
         }
         sim.event("The 'sarpanch's cousin' request arrives marked critical, with no reason", "", "fairness", at=cousin["created_at"])
-        sim.event(f"Engine ranks it #{cousin['position']} (arrived #{cousin['fair_position']})" if orig_urgency else "Urgency is switched off in live settings: it keeps its place",
+        sim.event(f"Engine ranks it #{cousin['position']} (arrived #{cousin['fair_position']}); no reason on record, so no queue jump" if orig_urgency else "Urgency is switched off in live settings: it keeps its place",
                   cousin["queue_reason"] or "", "fairness")
 
     # ---------------------------------------------------------------- metrics
@@ -284,7 +285,7 @@ def run(sim):
         sim.say(f"Time from request to job start: mean {w['mean_hours']} h, longest {w['max_hours']} h (start minus request time, an estimate of waiting).")
     if cousin_view:
         pushed = cousin_view["others_pushed_back"]
-        sim.say(f"The unjustified critical request was ranked #{cousin_view['position_with_urgency']} though it arrived #{cousin_view['fair_position']}; "
+        sim.say(f"The critical request with no recorded reason was ranked #{cousin_view['position_with_urgency']} (it arrived #{cousin_view['fair_position']}); "
                 f"with strict first-come-first-served it would be #{cousin_view['position_strict_fcfs']}. "
                 + (f"{len(pushed)} earlier request(s) started later because of it." if pushed else "No earlier request started later because of it on this dataset."))
     if base:

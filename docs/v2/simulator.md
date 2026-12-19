@@ -23,7 +23,7 @@ Other endpoints (all `IsManager`): `GET scenarios/` (catalogue with parameters),
 - ID sequences advance on every run, and fleet/setting rows are locked briefly while a run executes. A run takes about 0.1-1.5 s.
 - A run hides the live calendar inside its transaction; live availability is therefore not reflected in the simulated plan.
 - Scenario inputs (farmers, villages used, loads) are generated from the seed, not copied from real customers. Setup of in-progress or past jobs is written directly, and labelled in the assumptions.
-- The scheduling engine does not validate the justification text of urgent requests: a critical request without a reason still moves up the queue (shown in the cousin analysis). Only the config toggle and the aging rule limit it.
+- The engine does not judge the substance of a justification, only whether one is recorded: urgency with no reason is treated as normal priority (aging can still raise it). Travel is a straight-line estimate.
 - Travel and distances are straight-line estimates. The manual baseline is a simple first-come-first-served routine on the same data, not a measurement of any real dispatcher.
 - Recovery estimates the done quantity of an in-progress job from elapsed time when no field record exists (stated in the result).
 - Machine contribution is revenue split by reserved machine, not profit (no fuel, wages or repairs).
