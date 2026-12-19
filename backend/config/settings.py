@@ -28,6 +28,13 @@ INSTALLED_APPS = [
     "scheduling",
     "finance",
     "dashboard",
+    "crm",
+    "weather",
+    "fieldwork",
+    "fleet",
+    "toolrental",
+    "analytics",
+    "simulator",
 ]
 
 MIDDLEWARE = [
@@ -118,3 +125,7 @@ SCHEDULE_DAY_START_HOUR = int(os.environ.get("SCHEDULE_DAY_START_HOUR", 6))
 SCHEDULE_DAY_END_HOUR = int(os.environ.get("SCHEDULE_DAY_END_HOUR", 18))
 SCHEDULE_HORIZON_DAYS = int(os.environ.get("SCHEDULE_HORIZON_DAYS", 14))
 SCHEDULE_SLOT_MINUTES = int(os.environ.get("SCHEDULE_SLOT_MINUTES", 30))
+
+# ---- Uploaded files (field photos, receipts, signatures) ----
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

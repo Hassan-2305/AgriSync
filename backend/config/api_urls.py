@@ -9,6 +9,13 @@ from equipment.views import EquipmentViewSet, OperatorViewSet
 from farmers.views import FarmerViewSet, LandUnitViewSet, VillageViewSet
 from finance.views import InvoiceViewSet
 from scheduling.views import AutoAllocateView, ReservationViewSet
+from crm import urls as crm_urls
+from weather import urls as weather_urls
+from fieldwork import urls as fieldwork_urls
+from fleet import urls as fleet_urls
+from toolrental import urls as toolrental_urls
+from analytics import urls as analytics_urls
+from simulator import urls as simulator_urls
 
 router = DefaultRouter()
 router.register("villages", VillageViewSet)
@@ -22,6 +29,14 @@ router.register("invoices", InvoiceViewSet)
 router.register("scheduling/reservations", ReservationViewSet, basename="reservation")
 
 urlpatterns = [
+    # Feature apps: each owns its own urls.py (a `router` plus an `extra` list of paths).
+    path("", include(crm_urls.router.urls)), *crm_urls.extra,
+    path("", include(weather_urls.router.urls)), *weather_urls.extra,
+    path("", include(fieldwork_urls.router.urls)), *fieldwork_urls.extra,
+    path("", include(fleet_urls.router.urls)), *fleet_urls.extra,
+    path("", include(toolrental_urls.router.urls)), *toolrental_urls.extra,
+    path("", include(analytics_urls.router.urls)), *analytics_urls.extra,
+    path("", include(simulator_urls.router.urls)), *simulator_urls.extra,
     path("auth/login/", LoginView.as_view(), name="auth-login"),
     path("auth/refresh/", RefreshView.as_view(), name="auth-refresh"),
     path("auth/me/", MeView.as_view(), name="auth-me"),

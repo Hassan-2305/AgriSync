@@ -8,3 +8,4 @@ dist/
 *.dump
 *.sql.gz
 .DS_Store
+backend/media/
