@@ -106,4 +106,4 @@ Details: `ARCHITECTURE.md`, `SCHEDULING_ENGINE.md`, `FEATURE_MATRIX.md`, `KNOWN_
 7. **Does it send WhatsApp/SMS or process UPI?** No. Hindi/English messages and reminders are drafts (copy or `wa.me` link); UPI is a typed reference only. Say so plainly.
 8. **Do the profitability numbers equal profit?** No: operating contribution (revenue - fuel - maintenance - operator cost). The invoice is split by reserved machine-hours while fuel attaches to the tractor, so tractors can look negative on thin demo data.
 9. **Is the weather real?** Open-Meteo forecast and past rain are real (dry outside monsoon); a SIMULATED panel demos the 100 mm story. A forecast alone never makes a village ready: a manager confirms.
-10. **What is missing from the PDF?** The automatic straw-reaper follow-up booking after harvest (see `FEATURE_MATRIX.md`).
+10. **What is missing from the PDF?** Mostly integrations: messages are drafts only, no telephony or real payments (see `KNOWN_LIMITATIONS.md`). The harvest to straw-reaper follow-up is a manager-approved recommendation, not an automatic booking.

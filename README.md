@@ -5,7 +5,7 @@ Operations ERP for **Dharti Agri Rentals** (Indore), a farm-machinery rental bus
 ## Problem-statement coverage
 Built against `Agri_Equipment_Rental_Management_System.pdf` (scenes: calls before the monsoon, the 100 mm rain, black soil, whitefly, wheat harvest, the owner after the sale). The line-by-line mapping is in [`docs/FEATURE_MATRIX.md`](docs/FEATURE_MATRIX.md).
 In short: requests inbox, fields in acres, groups and agreed rates, Hindi confirmation drafts, rain-aware sowing, fair visible scheduling, travel-time estimates, no double booking, verified field work with fuel per machine and job, tool deposits/late/damage settlement, engine-hour servicing, spare parts, breakdown recovery, Digital Khata, EMIs, wages, subsidy tracker, no-GST default, today/week/season analytics, CSV export.
-**Not implemented:** the automatic straw-reaper booking after a harvest. **Drafts only (nothing is sent):** Hindi confirmations, reminders, breakdown notices. See [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
+**Straw-reaper follow-up:** a completed combine job creates a recommendation (Bookings > Harvest follow-ups) that a manager confirms or dismisses; nothing is booked automatically. **Drafts only (nothing is sent):** Hindi confirmations, reminders, breakdown notices. See [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md).
 
 ## Core innovations
 - **Explainable Autopilot scheduling** - greedy, constraint-aware, every decision comes with reasons and the rejected alternatives; **no double booking even under races**, enforced by PostgreSQL exclusion constraints.

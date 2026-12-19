@@ -3,7 +3,7 @@
 Consolidated from every `docs/v2/*.md` plus project-wide caveats. Nothing here is hidden in the UI where it matters (labels such as SIMULATED, "estimate", "Draft - not sent").
 
 ## Not implemented
-- **Straw-reaper follow-up after harvest.** The PDF asks that every harvest be followed by a straw-reaper booking. The `straw-reaping` service and straw reapers exist and can be booked manually, but no code recommends, creates or links a follow-up booking after a harvest job. (Listed in `PHASE_2_ROADMAP.md`.)
+- **Straw-reaper follow-up after harvest.** Built as a recommendation workflow (`docs/v2/followups.md`): completing a combine job creates a follow-up a manager must confirm or dismiss; it is never booked automatically, and confirming only checks the earliest slot informationally. Coverage % is plain acres of completed reaper jobs over acres harvested.
 - No real WhatsApp, SMS, telephony or voice-note handling. Confirmations, reminders, breakdown notices and tool chasers are drafts the user copies or opens via `wa.me`; the Request inbox is filled by hand (missed calls need only a phone number).
 - No UPI/bank processing: staff type the UTR/reference, KrishiFlow only records it. No payment gateway.
 - No multi-day machine jobs, no road routing, no native mobile apps, no push notifications (the bell polls every 90 s).
