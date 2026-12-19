@@ -188,13 +188,13 @@ class Command(BaseCommand):
         op = done[0][1]
         readings = []
         r = first.meter_start
-        gaps = [D(str(rng.choice([3, 4, 5]))) for _ in range(2)]  # two short earlier fills: enough to measure consumption, small next to real revenue
+        gaps = [D(str(rng.choice([3, 4, 5]))) for _ in range(1)]  # one short earlier fill: enough to measure consumption, small next to real revenue
         for g in gaps:  # walk backwards from the first job's start reading
             readings.append(r)
             r -= g
         readings.append(r)
-        readings.reverse()  # ascending: 2 gaps -> 3 readings, last one == first job's meter_start
-        spike_k = 1 if main.code == "TR-02" else None  # one deliberately high fill (flagged by the consumption rule)
+        readings.reverse()  # ascending: 1 gap -> 2 readings, last one == first job's meter_start
+        spike_k = 0 if main.code == "TR-02" else None  # one deliberately high fill (flagged by the consumption rule)
         when = first.actual_start - timedelta(days=2)
         for k in range(len(readings) - 1, -1, -1):
             ref = f"{MARK}-HIST-{main.code}-{k}"
