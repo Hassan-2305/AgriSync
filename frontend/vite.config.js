@@ -10,6 +10,6 @@ export default defineConfig({
     port: 5173,
     host: true,
     watch: { usePolling: true }, // hot reload on Docker / Windows bind mounts
-    proxy: { '/api': { target: apiTarget, changeOrigin: true } },
+    proxy: { '/api': { target: apiTarget, changeOrigin: true }, '/media': { target: apiTarget, changeOrigin: true } },
   },
 })

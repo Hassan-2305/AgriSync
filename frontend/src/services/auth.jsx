@@ -18,6 +18,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
+    // Lets the offline layer wipe this user's local field data (see src/offline/db.js) and the service worker's API cache.
+    window.dispatchEvent(new Event('kf:logout'))
     tokens.clear()
     setUser(null)
   }, [])
