@@ -13,7 +13,7 @@ export function Tabs({ tabs, value, onChange, className }) {
           <button
             key={t.value} role="tab" aria-selected={active} type="button" onClick={() => onChange(t.value)}
             className={cn(
-              '-mb-px flex h-11 items-center gap-2 border-b-2 px-3.5 text-sm font-semibold tracking-[-0.005em] transition-colors duration-150',
+              '-mb-px flex h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 text-sm font-semibold tracking-[-0.005em] transition-colors duration-150',
               active ? 'border-harvest text-ink' : 'border-transparent text-ink-muted hover:border-stone-300 hover:text-ink',
             )}
           >

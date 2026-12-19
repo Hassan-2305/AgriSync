@@ -60,7 +60,7 @@ export const NAV_GROUPS = [
   { label: 'Operations', items: [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/actions', label: 'Action centre', icon: Bell },
-    { to: '/inbox', label: 'Request inbox', icon: Inbox },
+    { to: '/inbox', label: 'Request inbox', icon: Inbox, managerOnly: true },
     { to: '/bookings', label: 'Bookings', icon: CalendarCheck },
     { to: '/scheduling', label: 'Dispatch', icon: CalendarRange },
     { to: '/review', label: 'Review queue', icon: ClipboardCheck, managerOnly: true },

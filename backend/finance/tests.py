@@ -92,6 +92,14 @@ class V2Base(TestCase):
 
 
 class KhataLedgerTests(V2Base):
+    def test_khata_list_endpoint_shows_owing_farmer_with_outstanding(self):
+        r = self.client.get("/api/v1/finance/khata/")
+        self.assertEqual(r.status_code, 200, r.content[:300])
+        rows = r.json().get("results", r.json())
+        rows = rows.get("farmers", rows) if isinstance(rows, dict) else rows
+        mine = next(x for x in rows if x["id"] == self.farmer.id)
+        self.assertEqual(float(mine["outstanding"]), 5400.0)
+
     def test_running_balance_and_credit_note_and_due_date(self):
         self.assertEqual(self.invoice.due_date, timezone.localdate() + timedelta(days=30))
         self.assertEqual(self.invoice.tax_amount, D("0"))
@@ -241,6 +249,14 @@ class WageTests(V2Base):
         self.fleet["operator"].save()
         today = timezone.localdate()
         self.period = PayPeriod.objects.create(start=today - timedelta(days=7), end=today)
+
+    def test_period_summary_endpoint_returns_per_operator_totals(self):
+        payroll.generate_wages(self.period)
+        r = self.client.get(f"/api/v1/finance/payroll/periods/{self.period.id}/summary/")
+        self.assertEqual(r.status_code, 200, r.content[:300])
+        data = r.json()
+        self.assertEqual(len(data["summary"]["operators"]), 1)
+        self.assertEqual(data["summary"]["operators"][0]["unpaid"], data["summary"]["operators"][0]["amount"])
 
     def test_overtime_math_is_decimal_exact(self):
         self.assertEqual(payroll.split_overtime(D("0"), D("10"), D("8")), (D("8.00"), D("2.00")))

@@ -38,7 +38,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Toaster />
-        <Suspense fallback={<div className="p-8 text-sm text-ink-500">Loading…</div>}>
+        <Suspense fallback={<div className="p-8 text-sm text-ink-500">Loading...</div>}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
@@ -49,7 +49,6 @@ export default function App() {
               <Route path="equipment" element={<EquipmentPage />} />
               <Route path="operators" element={<OperatorsPage />} />
               <Route path="farmers" element={<FarmersPage />} />
-              <Route path="inbox" element={<InboxPage />} />
               <Route path="actions" element={<ActionCenterPage />} />
               <Route path="map" element={<FieldMapPage />} />
               <Route path="weather" element={<WeatherPage />} />
@@ -57,6 +56,7 @@ export default function App() {
               <Route path="tools" element={<ToolRentalsPage />} />
               <Route path="farmers/:id" element={<FarmerDetailPage />} />
               <Route element={<ProtectedRoute managerOnly />}>
+                <Route path="inbox" element={<InboxPage />} />
                 <Route path="review" element={<ReviewQueuePage />} />
                 <Route path="fuel" element={<FuelPage />} />
                 <Route path="khata" element={<KhataPage />} />

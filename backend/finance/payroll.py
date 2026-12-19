@@ -140,14 +140,14 @@ def period_summary(period):
     rows = (
         WageEntry.objects.filter(period=period)
         .values("operator_id", "operator__name", "operator__wage_rate")
-        .annotate(jobs=Count("id"), hours=Sum("approved_hours"), regular=Sum("regular_hours"), overtime=Sum("overtime_hours"), amount=Sum("amount"),
+        .annotate(jobs=Count("id"), hours=Sum("approved_hours"), regular=Sum("regular_hours"), overtime=Sum("overtime_hours"), earned=Sum("amount"),
                   paid=Coalesce(Sum("amount", filter=Q(status="paid")), Decimal("0"), output_field=DecimalField()))
         .order_by("operator__name")
     )
     result = [{
         "operator_id": r["operator_id"], "operator": r["operator__name"], "wage_rate": r["operator__wage_rate"], "jobs": r["jobs"],
-        "hours": r["hours"], "regular_hours": r["regular"], "overtime_hours": r["overtime"], "amount": r["amount"],
-        "paid": r["paid"], "unpaid": r["amount"] - r["paid"],
+        "hours": r["hours"], "regular_hours": r["regular"], "overtime_hours": r["overtime"], "amount": r["earned"],
+        "paid": r["paid"], "unpaid": r["earned"] - r["paid"],
     } for r in rows]
     return {
         "operators": result,

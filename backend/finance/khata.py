@@ -21,6 +21,7 @@ from .models import CreditNote, Invoice, Payment, ReminderLog
 D0 = Decimal("0.00")
 _MONEY = DecimalField(max_digits=14, decimal_places=2)
 _OWED = ExpressionWrapper(F("total_amount") - F("amount_paid"), output_field=_MONEY)
+_FARMER_OWED = ExpressionWrapper(F("invoices__total_amount") - F("invoices__amount_paid"), output_field=_MONEY)  # same, from the Farmer side
 TYPE_ORDER = {"invoice": 0, "tool_rental": 1, "payment": 2, "credit_note": 3}
 
 
@@ -147,8 +148,8 @@ def farmer_list(search="", village=None, only_owing=False, limit=60):
     if village:
         qs = qs.filter(village_id=village)
     qs = qs.annotate(
-        outstanding=Coalesce(Sum(_OWED, filter=Q(invoices__status__in=["unpaid", "partial"])), D0, output_field=_MONEY),
-        overdue=Coalesce(Sum(_OWED, filter=Q(invoices__status__in=["unpaid", "partial"], invoices__due_date__lt=today)), D0, output_field=_MONEY),
+        outstanding=Coalesce(Sum(_FARMER_OWED, filter=Q(invoices__status__in=["unpaid", "partial"])), D0, output_field=_MONEY),
+        overdue=Coalesce(Sum(_FARMER_OWED, filter=Q(invoices__status__in=["unpaid", "partial"], invoices__due_date__lt=today)), D0, output_field=_MONEY),
         open_invoices=Count("invoices", filter=Q(invoices__status__in=["unpaid", "partial"])),
         invoice_count=Count("invoices"),
     )

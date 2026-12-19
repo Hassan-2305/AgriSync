@@ -154,7 +154,7 @@ export function ProfitabilityTab({ params }) {
       {loading && !data ? <Panel><SkeletonRows rows={6} /></Panel> : (
         <>
           {(underused.length > 0 || costly.length > 0) && (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {underused.length > 0 && (
                 <Panel className="border-warning-border bg-warning-soft/40" caption={`Below ${data.thresholds.underutilised_below_pct}% utilisation`} title="Underutilised machines">
                   <ul className="space-y-1.5 text-sm">{underused.slice(0, 6).map((r) => <li key={r.id} className="flex justify-between gap-3"><span className="min-w-0 truncate"><b>{r.code}</b> {r.name}</span><span className="num text-ink-soft">{pctText(r.utilisation_pct)} - {hoursText(r.idle_hours)} idle</span></li>)}</ul>
@@ -169,7 +169,7 @@ export function ProfitabilityTab({ params }) {
             </div>
           )}
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Panel caption="Top 14 machines" title="Machine ranking" action={<Segmented label="Metric" options={METRICS} value={metric} onChange={setMetric} />}>
               <MachineBars rows={data.rows} metric={metric} thresholds={data.thresholds} />
             </Panel>
