@@ -50,6 +50,11 @@ class Booking(models.Model):
     reference = models.CharField(max_length=20, unique=True, default=_placeholder_reference)
     farmer = models.ForeignKey("farmers.Farmer", on_delete=models.PROTECT, related_name="bookings")
     service = models.ForeignKey(Service, on_delete=models.PROTECT, related_name="bookings")
+    # The field this job is on (optional: older bookings have none). Gives location for travel time and weather.
+    field = models.ForeignKey("crm.FarmField", null=True, blank=True, on_delete=models.SET_NULL, related_name="bookings")
+    # Configurable agricultural urgency: 0 normal, 1 high, 2 critical. Never overrides hard constraints.
+    urgency = models.PositiveSmallIntegerField(default=0)
+    urgency_reason = models.CharField(max_length=200, blank=True)
     requested_date = models.DateField()
     preferred_time = models.TimeField(null=True, blank=True)
     needed_by = models.DateField(null=True, blank=True, help_text="Hard deadline: the scheduler will not go past it")

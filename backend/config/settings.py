@@ -129,3 +129,9 @@ SCHEDULE_SLOT_MINUTES = int(os.environ.get("SCHEDULE_SLOT_MINUTES", 30))
 # ---- Uploaded files (field photos, receipts, signatures) ----
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# ---- Depot (start point for travel estimates; straight-line distance / average speed, NOT road routing) ----
+DEPOT_NAME = os.environ.get("DEPOT_NAME", "Dharti Agri Rentals depot, Indore")
+DEPOT_LAT = float(os.environ.get("DEPOT_LAT", 22.7196))
+DEPOT_LON = float(os.environ.get("DEPOT_LON", 75.8577))
+TRAVEL_SPEED_KMPH = float(os.environ.get("TRAVEL_SPEED_KMPH", 25))

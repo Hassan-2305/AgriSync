@@ -7,6 +7,10 @@ class Village(models.Model):
     name = models.CharField(max_length=80, unique=True)
     # Rough distance from the depot; reserved for travel-time-aware scheduling (Phase 2)
     distance_km = models.DecimalField(max_digits=5, decimal_places=1, default=0)
+    district = models.CharField(max_length=60, blank=True, default="Indore")
+    # Village centre point, used for weather lookups, the map and straight-line travel estimates.
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
