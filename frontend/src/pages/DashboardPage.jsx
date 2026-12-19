@@ -53,7 +53,7 @@ export default function DashboardPage() {
             <SecondaryMetrics totals={data.totals} />
           </div>
 
-          <FinanceStrip finance={data.finance} />
+          {data.finance && <FinanceStrip finance={data.finance} />}
 
           <div className="grid gap-4 lg:grid-cols-3">
             <Panel className="lg:col-span-2" caption="Last 14 days" title="Booking activity"><ActivityChart data={data.activity} /></Panel>
