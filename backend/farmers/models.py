@@ -36,6 +36,7 @@ class LandUnit(models.Model):
 
 class Farmer(models.Model):
     name = models.CharField(max_length=120)
+    #email = models.EmailField(blank=True)
     phone = models.CharField(max_length=15, unique=True)
     village = models.ForeignKey(Village, on_delete=models.PROTECT, related_name="farmers")
     address = models.CharField(max_length=250, blank=True)

@@ -30,7 +30,7 @@ class FarmerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Farmer
         fields = [
-            "id", "name", "phone", "village", "village_name", "address",
+            "id", "name", "phone","email", "village", "village_name", "address",
             "land_area", "land_unit", "land_unit_code", "area_acres", "notes",
             "is_active", "created_at", "booking_count", "outstanding",
         ]
