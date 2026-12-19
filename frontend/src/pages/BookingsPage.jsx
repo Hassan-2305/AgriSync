@@ -22,7 +22,9 @@ const PAGE_SIZE = 20
 const STATUSES = ['pending', 'scheduled', 'in_progress', 'completed', 'cancelled']
 const TAB_LABELS = { '': 'All', pending: 'Pending', scheduled: 'Scheduled', in_progress: 'In progress', completed: 'Completed', cancelled: 'Cancelled' }
 
-const Reference = ({ b }) => <span className="num font-mono text-sm font-bold tracking-tight text-forest-700">{b.reference}</span>
+const Reference = ({ b }) => <span className="num inline-block rounded-md bg-forest-50 px-2 py-0.5 font-mono text-[13px] font-bold tracking-tight text-forest-700 ring-1 ring-inset ring-forest-200">{b.reference}</span>
+
+const ACCENT = { pending: 'border-l-harvest', scheduled: 'border-l-info', in_progress: 'border-l-forest', completed: 'border-l-leaf', cancelled: 'border-l-stone-300' }
 
 const WhenCell = ({ b }) => (
   <div className="num text-sm">
@@ -133,7 +135,7 @@ export default function BookingsPage() {
                       <Td>{b.service_name}</Td>
                       <Td><WhenCell b={b} /></Td>
                       <Td numeric>{formatQuantity(b.quantity, b.billing_unit)}</Td>
-                      <Td numeric className="font-semibold">{formatINR(b.estimated_amount)}</Td>
+                      <Td numeric className="font-display font-bold">{formatINR(b.estimated_amount)}</Td>
                       <Td><StatusBadge kind="booking" status={b.status} /></Td>
                       <Td onClick={(e) => e.stopPropagation()}>{menu(b)}</Td>
                     </Tr>
@@ -144,7 +146,7 @@ export default function BookingsPage() {
 
             <ul className="divide-y divide-stone-200 md:hidden">
               {rows.map((b) => (
-                <li key={b.id} className="flex items-start gap-1 p-4">
+                <li key={b.id} className={cn('flex items-start gap-1 border-l-4 p-4', ACCENT[b.status])}>
                   <button type="button" onClick={() => setParam('booking', b.id)} className="min-w-0 flex-1 text-left">
                     <div className="flex items-center justify-between gap-2"><Reference b={b} /><StatusBadge kind="booking" status={b.status} /></div>
                     <p className="mt-2 truncate font-semibold">{b.farmer_name} <span className="font-normal text-ink-muted">- {b.village_name}</span></p>

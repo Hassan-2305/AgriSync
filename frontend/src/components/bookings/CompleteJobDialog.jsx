@@ -69,7 +69,7 @@ export function CompleteJobDialog({ booking, onClose, onDone }) {
         <Field label={`Actual billable quantity (${unitLabel(booking.billing_unit)})`} error={errors.actual_quantity} required hint={`Booked: ${Number(booking.quantity)} ${unitLabel(booking.billing_unit)}`}>
           <Input type="number" min="0.01" step="0.01" inputMode="decimal" value={form.actual_quantity} onChange={set('actual_quantity')} autoFocus />
         </Field>
-        <div className="rounded border border-forest-200 bg-forest-50 px-4 py-3">
+        <div className="rounded-lg border border-stone-300 border-t-4 border-t-forest bg-white px-4 py-3 shadow-sm">
           <p className="micro-label">Final bill</p>
           <p className="font-kpi mt-1 text-2xl text-forest-700">{bill !== null ? formatINR(bill) : '-'}</p>
           <p className="num mt-0.5 text-xs text-ink-muted">{qty > 0 ? `${qty} x ${formatINR(booking.agreed_rate)} agreed rate` : 'Enter a quantity'}</p>

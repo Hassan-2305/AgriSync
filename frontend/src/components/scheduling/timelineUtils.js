@@ -1,5 +1,5 @@
 import { addDays as dfAddDays, format, parseISO } from 'date-fns'
-import { hourOfDay } from '../../utils/format'
+import { formatTime, hourOfDay } from '../../utils/format'
 
 // Must match the backend's SCHEDULE_DAY_START_HOUR / SCHEDULE_DAY_END_HOUR.
 export const DAY_START = 6
@@ -49,6 +49,15 @@ export function nowPosition(days) {
   }
   return null
 }
+
+/** "14:32" in IST for the Now marker. */
+export const nowLabel = () => formatTime(new Date().toISOString())
+
+/** Approximate pixel width of one hour on the track (matches Timeline's min track width). */
+export const hourPx = (dayCount) => (dayCount === 1 ? 44 : 34)
+
+/** Booked hours of one resource inside the visible window. */
+export const bookedHours = (reservations, days) => reservations.reduce((sum, r) => sum + segmentsFor(r, days).reduce((a, s) => a + s.hours, 0), 0)
 
 // Accent stripe per service so the same job type is recognisable at a glance.
 const SERVICE_COLOURS = ['#D6A354', '#2F5E45', '#1F6577', '#8F6521', '#729B50', '#7B5EA7', '#B4432F', '#6A6656']

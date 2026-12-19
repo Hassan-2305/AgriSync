@@ -76,10 +76,10 @@ export default function BillingPage() {
                   <TBody>
                     {rows.map((inv) => (
                       <Tr key={inv.id} onClick={() => openInvoice(inv)}>
-                        <Td><p className="num font-semibold">{inv.reference}</p><p className="num text-xs text-ink-muted">{formatDate(inv.created_at)}</p></Td>
+                        <Td><p className="num font-mono text-[13px] font-bold tracking-tight text-forest-700">{inv.reference}</p><p className="num text-xs text-ink-muted">{formatDate(inv.created_at)}</p></Td>
                         <Td><p className="font-semibold">{inv.farmer_name}</p><p className="text-xs text-ink-muted">{inv.village_name}</p></Td>
                         <Td><p>{inv.service_name}</p><p className="num text-xs text-ink-muted"><Rate inv={inv} /></p></Td>
-                        <Td numeric className="font-semibold">{formatINR(inv.total_amount)}</Td>
+                        <Td numeric className="font-display font-bold">{formatINR(inv.total_amount)}</Td>
                         <Td numeric className="text-success">{formatINR(inv.amount_paid)}</Td>
                         <Td numeric><Owed value={inv.outstanding} /></Td>
                         <Td><StatusBadge kind="invoice" status={inv.status} /></Td>
@@ -92,10 +92,10 @@ export default function BillingPage() {
 
               <ul className="divide-y divide-stone-200 md:hidden">
                 {rows.map((inv) => (
-                  <li key={inv.id} className="p-4">
+                  <li key={inv.id} className={cn('border-l-4 p-4', inv.status==='paid' ? 'border-l-leaf' : inv.status==='partial' ? 'border-l-harvest' : 'border-l-danger')}>
                     <button type="button" onClick={() => openInvoice(inv)} className="block w-full text-left">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0"><p className="num font-semibold">{inv.reference}</p><p className="truncate text-sm">{inv.farmer_name} <span className="text-ink-muted">- {inv.village_name}</span></p></div>
+                        <div className="min-w-0"><p className="num font-mono text-[13px] font-bold text-forest-700">{inv.reference}</p><p className="truncate text-sm">{inv.farmer_name} <span className="text-ink-muted">- {inv.village_name}</span></p></div>
                         <StatusBadge kind="invoice" status={inv.status} />
                       </div>
                       <p className="mt-1 text-xs text-ink-muted">{inv.service_name} - <span className="num"><Rate inv={inv} /></span></p>

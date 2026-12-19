@@ -39,7 +39,7 @@ export function PriceEditor({ service, canEdit, onSaved }) {
   if (!editing) {
     return (
       <div className="flex items-center justify-end gap-1">
-        <span className="num font-kpi text-lg">{formatINR(service.unit_price)}</span>
+        <span className="num font-kpi rounded-md bg-forest-50 px-2 py-0.5 text-lg text-forest-700">{formatINR(service.unit_price)}</span>
         <span className="text-xs text-ink-muted">/ {service.billing_unit}</span>
         {canEdit && <Button variant="ghost" size="icon" aria-label={`Edit price of ${service.name}`} onClick={start}><Pencil className="h-4 w-4" /></Button>}
       </div>

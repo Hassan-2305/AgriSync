@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { AlertCircle, CheckCircle2, Sprout } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Receipt, Sprout } from 'lucide-react'
 import { Button, Dialog, Field, Input, Select, Skeleton, Textarea } from '../ui'
 import { FarmerPicker } from './FarmerPicker'
 import { createBooking, estimateBooking, updateBooking } from '../../services/bookings'
@@ -17,36 +17,43 @@ const toForm = (b) => b
   ? { service: String(b.service), quantity: String(Number(b.quantity)), requested_date: b.requested_date, preferred_time: (b.preferred_time ?? '').slice(0, 5), needed_by: b.needed_by ?? '', notes: b.notes ?? '' }
   : { ...EMPTY, requested_date: todayISO() }
 
-/** Live "rate x quantity" preview from GET bookings/estimate/. Shows the API's message if the job is not allowed. */
+/** Live quote from GET bookings/estimate/, laid out like a receipt. Shows the API's message if the job is not allowed. */
 function EstimatePanel({ service, quantity }) {
   const debouncedQty = useDebounce(quantity, 400)
   const ready = !!service && Number(debouncedQty) > 0
   const { data, loading, error } = useAsync(() => estimateBooking(service.id, debouncedQty), [service?.id, debouncedQty], { enabled: ready })
 
   return (
-    <div className="rounded border border-forest-200 bg-forest-50 p-4" aria-live="polite">
-      <p className="micro-label">Live estimate</p>
-      {!ready ? (
-        <p className="mt-2 text-sm text-ink-muted">Choose a service and a quantity to see the price, duration and the machines needed.</p>
-      ) : loading ? (
-        <div className="mt-2 space-y-2"><Skeleton className="h-8 w-40" /><Skeleton className="h-4 w-56" /></div>
-      ) : error ? (
-        <p role="alert" className="mt-2 flex items-start gap-2 text-sm font-medium text-danger"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{error}</p>
-      ) : data && (
-        <>
-          <p className="font-kpi mt-1 text-3xl text-forest-700">{formatINR(data.estimated_amount)}</p>
-          <p className="num mt-1 text-sm text-ink-soft">{formatINR(data.rate)} x {formatNumber(data.quantity)} {unitLabel(data.billing_unit)}</p>
-          <p className="mt-3 text-sm text-ink-soft">
-            Estimated duration <b className="num text-ink">{formatNumber(data.estimated_duration_hours)} hours</b>
-            {data.billing_unit === 'day' && <span className="text-ink-muted"> (held for whole days)</span>}
-          </p>
-          <p className="micro-label mt-3">Resources required</p>
-          <ul className="mt-1.5 space-y-1">
-            {data.requirements.length === 0 && <li className="text-sm text-ink-muted">No machines needed</li>}
-            {data.requirements.map((r) => <li key={r} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-leaf-500" aria-hidden />{r}</li>)}
-          </ul>
-        </>
-      )}
+    <div className="relative overflow-hidden rounded-lg border border-stone-300 bg-white shadow-[0_8px_24px_-12px_rgba(23,61,45,0.3)]" aria-live="polite">
+      <div className="flex items-center justify-between bg-forest px-4 py-2.5 text-white">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-forest-100"><Receipt className="h-3.5 w-3.5" aria-hidden />Live estimate</p>
+        <span className="flex items-center gap-1 text-[10px] font-semibold text-harvest-200"><span className="h-1.5 w-1.5 rounded-full bg-harvest" aria-hidden />Quote</span>
+      </div>
+      <div className="p-4">
+        {!ready ? (
+          <p className="text-sm text-ink-muted">Choose a service and a quantity to see the price, duration and the machines needed.</p>
+        ) : loading ? (
+          <div className="space-y-2"><Skeleton className="h-9 w-40" /><Skeleton className="h-4 w-56" /></div>
+        ) : error ? (
+          <p role="alert" className="flex items-start gap-2 text-sm font-medium text-danger"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{error}</p>
+        ) : data && (
+          <>
+            <p className="text-sm font-semibold">{service.name}</p>
+            <dl className="num mt-2 space-y-1 text-sm">
+              <div className="flex justify-between"><dt className="text-ink-muted">Rate</dt><dd>{formatINR(data.rate)} / {data.billing_unit}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-muted">Quantity</dt><dd>{formatNumber(data.quantity)} {unitLabel(data.billing_unit)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-muted">Duration</dt><dd>{formatNumber(data.estimated_duration_hours)} h{data.billing_unit === 'day' && <span className="text-ink-muted"> (whole days)</span>}</dd></div>
+            </dl>
+            <div className="my-3 border-t-2 border-dashed border-stone-300" />
+            <div className="flex items-baseline justify-between"><span className="micro-label">Estimated total</span><span className="font-kpi text-3xl text-forest-700">{formatINR(data.estimated_amount)}</span></div>
+            <p className="micro-label mt-4">Resources required</p>
+            <ul className="mt-1.5 space-y-1">
+              {data.requirements.length === 0 && <li className="text-sm text-ink-muted">No machines needed</li>}
+              {data.requirements.map((r) => <li key={r} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-leaf-500" aria-hidden />{r}</li>)}
+            </ul>
+          </>
+        )}
+      </div>
     </div>
   )
 }

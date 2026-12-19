@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ExternalLink, MapPin, Phone } from 'lucide-react'
+import { Ban, CalendarClock, Check, ExternalLink, Flag, Inbox, MapPin, Phone, Play } from 'lucide-react'
 import { Button, Drawer, ErrorState, Skeleton, StatusBadge } from '../ui'
 import { ACTION_META } from './BookingActionMenu'
 import { availableActions, formatQuantity } from './bookingUtils'
@@ -13,30 +13,38 @@ const Row = ({ label, children }) => (
   <div className="min-w-0"><dt className="micro-label">{label}</dt><dd className="num mt-0.5 text-sm">{children}</dd></div>
 )
 
-/** requested -> scheduled -> started -> completed (or cancelled), each step lit when it has happened. */
+/** requested -> scheduled -> started -> completed (or cancelled), a vertical rail with the current step highlighted. */
 function Timeline({ b }) {
   const steps = [
-    { label: 'Requested', at: b.requested_date, text: `${formatDate(b.requested_date)}${b.preferred_time ? `, ${formatClock(b.preferred_time)}` : ''}` },
-    { label: 'Scheduled', at: b.scheduled_start, text: b.scheduled_start ? `${formatDateTime(b.scheduled_start)} to ${formatTime(b.scheduled_end)}` : 'Not scheduled yet' },
-    { label: 'Started', at: b.started_at, text: b.started_at ? formatDateTime(b.started_at) : 'Not started' },
-    { label: 'Completed', at: b.completed_at, text: b.completed_at ? formatDateTime(b.completed_at) : 'Not completed' },
+    { label: 'Requested', at: b.requested_date, text: `${formatDate(b.requested_date)}${b.preferred_time ? `, ${formatClock(b.preferred_time)}` : ''}`, icon: Inbox },
+    { label: 'Scheduled', at: b.scheduled_start, text: b.scheduled_start ? `${formatDateTime(b.scheduled_start)} to ${formatTime(b.scheduled_end)}` : 'Not scheduled yet', icon: CalendarClock },
+    { label: 'Started', at: b.started_at, text: b.started_at ? formatDateTime(b.started_at) : 'Not started', icon: Play },
+    { label: 'Completed', at: b.completed_at, text: b.completed_at ? formatDateTime(b.completed_at) : 'Not completed', icon: Flag },
   ]
+  const lastDone = steps.reduce((acc, s, i) => (s.at ? i : acc), -1)
   return (
-    <ol className="space-y-0">
-      {steps.map((s, i) => (
-        <li key={s.label} className="relative flex gap-3 pb-4 last:pb-0">
-          {i < steps.length - 1 && <span className="absolute left-[5px] top-3 h-full w-px bg-stone-300" aria-hidden />}
-          <span className={cn('relative mt-1 h-[11px] w-[11px] shrink-0 rounded-full border-2', s.at ? 'border-forest bg-forest' : 'border-stone-300 bg-white')} aria-hidden />
-          <div className="min-w-0"><p className={cn('text-sm font-semibold', !s.at && 'text-ink-faint')}>{s.label}</p><p className={cn('num text-xs', s.at ? 'text-ink-soft' : 'text-ink-faint')}>{s.text}</p></div>
-        </li>
-      ))}
-      {b.status === 'cancelled' && <li className="pl-6 text-sm font-semibold text-ink-muted">This booking was cancelled.</li>}
+    <ol>
+      {steps.map((s, i) => {
+        const Icon = s.icon
+        const done = !!s.at
+        const current = i === lastDone && b.status !== 'completed' && b.status !== 'cancelled'
+        return (
+          <li key={s.label} className="relative flex gap-3 pb-5 last:pb-0">
+            {i < steps.length - 1 && <span className={cn('absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 rounded', steps[i + 1].at ? 'bg-forest' : 'bg-stone-200')} aria-hidden />}
+            <span className={cn('relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-4 ring-white', done ? 'bg-forest text-white' : 'border-2 border-dashed border-stone-300 bg-white text-ink-faint', current && 'ring-harvest/40')}>
+              {done && !current ? <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /> : <Icon className="h-3.5 w-3.5" aria-hidden />}
+            </span>
+            <div className="min-w-0 pt-0.5"><p className={cn('text-sm font-bold', !done && 'font-semibold text-ink-faint')}>{s.label}{current && <span className="ml-2 rounded-full bg-harvest-100 px-2 py-px text-[10px] font-bold uppercase tracking-wide text-harvest-700">Current</span>}</p><p className={cn('num text-xs', done ? 'text-ink-soft' : 'text-ink-faint')}>{s.text}</p></div>
+          </li>
+        )
+      })}
+      {b.status === 'cancelled' && <li className="mt-3 flex items-center gap-2 rounded-md bg-stone-100 px-3 py-2 text-sm font-semibold text-ink-muted"><Ban className="h-4 w-4" aria-hidden />This booking was cancelled.</li>}
     </ol>
   )
 }
 
 const Section = ({ title, children }) => (
-  <section className="border-b border-stone-200 bg-white p-5 last:border-b-0"><h3 className="micro-label mb-3">{title}</h3>{children}</section>
+  <section className="border-b border-stone-200 bg-white p-5 last:border-b-0"><h3 className="micro-label mb-3 flex items-center gap-2 after:h-px after:flex-1 after:bg-stone-200">{title}</h3>{children}</section>
 )
 
 /** Right slide-over with everything about one booking, plus the same contextual actions as the list. */
@@ -52,9 +60,9 @@ export function BookingDrawer({ bookingId, onClose, refreshKey = 0, actions }) {
         : error ? <ErrorState message={error} onRetry={reload} />
         : b && (
           <>
-            <div className="space-y-4 border-b border-stone-200 bg-white p-5">
+            <div className="space-y-4 border-b border-stone-200 bg-gradient-to-br from-forest-50 via-white to-white p-5">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="num rounded bg-stone-100 px-2 py-1 font-mono text-base font-bold tracking-tight text-forest-700">{b.reference}</span>
+                <span className="num rounded-md bg-forest px-2.5 py-1 font-mono text-base font-bold tracking-tight text-white shadow-sm">{b.reference}</span>
                 <StatusBadge kind="booking" status={b.status} />
               </div>
               <div>
@@ -80,7 +88,7 @@ export function BookingDrawer({ bookingId, onClose, refreshKey = 0, actions }) {
                 <Row label="Service">{b.service_name}</Row>
                 <Row label="Quantity">{formatQuantity(b.quantity, b.billing_unit)}</Row>
                 <Row label="Agreed rate">{formatINR(b.agreed_rate)} / {b.billing_unit}</Row>
-                <Row label="Estimated charges"><b>{formatINR(b.estimated_amount)}</b></Row>
+                <Row label="Estimated charges"><b className="font-kpi text-lg text-forest-700">{formatINR(b.estimated_amount)}</b></Row>
                 <Row label="Estimated duration">{formatNumber(b.estimated_duration_hours)} hours</Row>
                 {b.needed_by && <Row label="Needed by">{formatDate(b.needed_by)}</Row>}
               </dl>

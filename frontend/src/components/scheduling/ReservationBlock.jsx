@@ -1,32 +1,49 @@
-import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertTriangle, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '../../utils/cn'
 import { formatTime } from '../../utils/format'
-import { isUnavailable, serviceColour } from './timelineUtils'
+import { hourPx, isUnavailable, serviceColour } from './timelineUtils'
+
+const DEPTH = 'shadow-[0_1px_0_rgba(32,41,35,0.05),0_1px_3px_rgba(23,61,45,0.18)] hover:shadow-[0_2px_0_rgba(32,41,35,0.04),0_6px_14px_rgba(23,61,45,0.24)]'
 
 const STATUS_STYLE = {
-  scheduled: 'bg-info-soft text-info ring-info-border',
-  in_progress: 'bg-forest text-white ring-forest-700',
+  scheduled: 'bg-[#EAF3F5] text-[#134B59] ring-info-border',
+  in_progress: 'bg-gradient-to-b from-forest-500 to-forest text-white ring-forest-800',
   completed: 'bg-leaf-100 text-forest-700 ring-leaf-300',
 }
+const CONFLICT_BG = { backgroundImage: 'repeating-linear-gradient(135deg, #F8E5E0 0 6px, #F1D2CB 6px 12px)' }
 
 /** One reservation piece on the timeline. Clicking opens the booking drawer. */
-export function ReservationBlock({ reservation: r, segment, onSelect }) {
+export function ReservationBlock({ reservation: r, segment, dayCount = 1, onSelect }) {
   const conflict = r.equipment && isUnavailable(r.equipment_status)
   const title = `${r.booking_reference} - ${r.farmer_name} (${r.village_name}) - ${r.service_name} - ${formatTime(r.start)} to ${formatTime(r.end)}${conflict ? ' - CONFLICT: this machine is not available' : ''}`
+  const px = segment.hours * hourPx(dayCount)
+  const roomy = px >= 104
+  const live = r.booking_status === 'in_progress'
+  const done = r.booking_status === 'completed'
   return (
     <button
       type="button" title={title} aria-label={title} onClick={() => onSelect(r)}
       className={cn(
-        'absolute inset-y-1.5 flex min-w-[8px] items-center gap-1 overflow-hidden text-left text-[11px] font-semibold leading-tight ring-1 ring-inset transition-shadow hover:shadow-md focus-visible:z-[3]',
-        conflict ? 'bg-danger-soft text-danger ring-2 ring-danger' : STATUS_STYLE[r.booking_status] ?? 'bg-stone-100 text-ink ring-stone-300',
-        segment.cutStart ? 'rounded-l-none' : 'rounded-l', segment.cutEnd ? 'rounded-r-none' : 'rounded-r',
+        'absolute inset-y-[5px] flex min-w-[10px] items-stretch overflow-hidden text-left leading-tight ring-1 ring-inset transition-[transform,box-shadow] duration-150 hover:-translate-y-px focus-visible:z-[3] active:translate-y-0',
+        DEPTH,
+        conflict ? 'text-danger ring-2 ring-danger' : STATUS_STYLE[r.booking_status] ?? 'bg-stone-100 text-ink ring-stone-300',
+        segment.cutStart ? 'rounded-l-none' : 'rounded-l-md', segment.cutEnd ? 'rounded-r-none' : 'rounded-r-md',
       )}
-      style={{ left: `${segment.left}%`, width: `${segment.width}%`, borderLeft: `4px solid ${serviceColour(r.service_name)}` }}
+      style={{ left: `${segment.left}%`, width: `${segment.width}%`, ...(conflict ? CONFLICT_BG : null) }}
     >
-      {segment.cutStart && <ChevronLeft className="h-3 w-3 shrink-0" aria-hidden />}
-      {conflict && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />}
-      <span className="min-w-0 flex-1 truncate pl-0.5"><span className="num">{r.booking_reference}</span> <span className="font-medium opacity-80">{r.farmer_name}</span></span>
-      {segment.cutEnd && <ChevronRight className="h-3 w-3 shrink-0" aria-hidden />}
+      <span className="w-1 shrink-0" style={{ background: serviceColour(r.service_name) }} aria-hidden />
+      {segment.cutStart && <ChevronLeft className="my-auto ml-0.5 h-3 w-3 shrink-0 opacity-70" aria-hidden />}
+      <span className="flex min-w-0 flex-1 flex-col justify-center px-1.5">
+        <span className="flex min-w-0 items-center gap-1 text-[11px] font-semibold">
+          {conflict && <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />}
+          {live && <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-harvest opacity-70" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-harvest" /></span>}
+          {done && <Check className="h-3 w-3 shrink-0" strokeWidth={3} aria-hidden />}
+          <span className="num truncate font-mono tracking-tight">{r.booking_reference}</span>
+          {px >= 84 && <span className="truncate font-medium opacity-85">{r.farmer_name}</span>}
+        </span>
+        {roomy && <span className="num mt-0.5 truncate text-[10px] opacity-75">{r.service_name} - {formatTime(r.start)} to {formatTime(r.end)}</span>}
+      </span>
+      {segment.cutEnd && <ChevronRight className="my-auto mr-0.5 h-3 w-3 shrink-0 opacity-70" aria-hidden />}
     </button>
   )
 }
